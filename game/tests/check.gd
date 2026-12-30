@@ -1,5 +1,5 @@
 extends SceneTree
-const Sim=preload("res://sim.gd")
+const Sim=preload("res://src/train/sim.gd")
 func _init():
  for c in ["AS2-0-0-1up-2u2-39l-3dm-Z","AS2-1-0-18h-2ge-2ul-31y-Z","AS2-2-0-1up-28m-3rp-Z"]:
   var decoded=Sim.decode(c)

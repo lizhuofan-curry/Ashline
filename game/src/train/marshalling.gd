@@ -1,21 +1,21 @@
 extends RefCounted
-const Fleet=preload("res://freight.gd")
-const Stock=preload("res://rolling_stock.gd")
-const Cab=preload("res://cab.gd")
+const Fleet=preload("res://src/train/freight.gd")
+const Stock=preload("res://src/train/rolling_stock.gd")
+const Cab=preload("res://src/ui/cab.gd")
 const STEEL=Color("172b38")
 const EDGE=Color("3a525e")
 const PAINT=[Color("ffcd7c"),Color("fc8d59"),Color("83e8ed"),Color("bad0ac"),Color("8abffe"),Color("f2ebe0")]
-const Duel=preload("res://black_flag.gd")
-const Guns=preload("res://gunnery.gd")
-var console=preload("res://console.gd").new()
-var motion=preload("res://freight_motion.gd").new()
+const Duel=preload("res://src/combat/black_flag.gd")
+const Guns=preload("res://src/combat/gunnery.gd")
+var console=preload("res://src/ui/console.gd").new()
+var motion=preload("res://src/train/freight_motion.gd").new()
 var duel
 var f=Fleet.new()
 func engage(g):
  console.dragging=false
  console.handle=f.notch
  var boss=g.atlas.n.trip.boss
- duel=preload("res://flagship.gd").new() if boss else Duel.new()
+ duel=preload("res://src/combat/flagship.gd").new() if boss else Duel.new()
  duel.boss=boss
  duel.begin(f)
  g.panel="freight"
@@ -325,7 +325,7 @@ func vehicle(g,i,origin,scale,dist,moving):
   g.draw_set_transform(origin+Vector2(108,-201)*scale,.055,Vector2(-.36,.36)*scale)
   Guns.Lab.weapon(g,f.kit.gun,f.kit.COLOR[f.kit.gun])
  g.draw_set_transform(Vector2.ZERO)
-const Service=preload("res://service.gd")
+const Service=preload("res://src/world/service.gd")
 func scene(g):
  if g.panel=="works":yard(g)
  else:drive(g)

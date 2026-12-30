@@ -13,7 +13,7 @@ static func path(g,x,y,points,c,width=2.,scale=1.,fill=false):
  for j in range(0,points.size(),2):a.append(Vector2(x+points[j]*scale,y+points[j+1]*scale))
  if fill:g.draw_colored_polygon(a,c)
  else:g.draw_polyline(a,c,width,true)
-const Pix=preload("res://pixel.gd")
+const Pix=preload("res://src/ui/pixel.gd")
 static func ring(g,x,y,r,c,w=2.):
  var u=3 if r>=20 else 2
  var edge=roundi(r/u)

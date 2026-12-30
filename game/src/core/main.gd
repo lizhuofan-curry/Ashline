@@ -1,8 +1,8 @@
 extends Node2D
-const Incident=preload("res://incident.gd")
+const Incident=preload("res://src/world/incident.gd")
 var chosen=1
 var tour_risk=0
-const Sim=preload("res://sim.gd")
+const Sim=preload("res://src/train/sim.gd")
 const SCENERY=[preload("res://art/frost.png"),preload("res://art/ridge.png"),preload("res://art/valley.png")]
 const CARS=preload("res://art/train.png")
 const ATLAS=[Rect2(12,258,598,291),Rect2(645,200,598,349),Rect2(12,779,598,287),Rect2(620,775,634,293)]
@@ -12,8 +12,8 @@ const INK=Color("08151e")
 const PALE=Color("c7d6df")
 const RED=Color("ff8e63")
 var mobile=OS.has_feature("android")
-var deck=preload("res://deck.gd").new()
-var phone=preload("res://phone.gd").new()
+var deck=preload("res://src/ui/deck.gd").new()
+var phone=preload("res://src/ui/phone.gd").new()
 var font=SystemFont.new()
 var s=Sim.new()
 var live=false
@@ -35,28 +35,28 @@ var sounds=[]
 var testing=false
 var warn=false
 var track=AudioStreamPlayer.new()
-const Cab=preload("res://cab.gd")
-const Stock=preload("res://rolling_stock.gd")
-var world=preload("res://world.gd").new()
-var photo=preload("res://viewfinder.gd").new()
-var scenery_fx=preload("res://panorama.gd").new()
-var manifest=preload("res://manifest.gd").new()
-var onboard=preload("res://onboard.gd").new()
-var atlas=preload("res://railmap.gd").new()
-const Yard=preload("res://marshalling.gd")
+const Cab=preload("res://src/ui/cab.gd")
+const Stock=preload("res://src/train/rolling_stock.gd")
+var world=preload("res://src/world/world.gd").new()
+var photo=preload("res://src/ui/viewfinder.gd").new()
+var scenery_fx=preload("res://src/ui/panorama.gd").new()
+var manifest=preload("res://src/crew/manifest.gd").new()
+var onboard=preload("res://src/crew/onboard.gd").new()
+var atlas=preload("res://src/ui/railmap.gd").new()
+const Yard=preload("res://src/train/marshalling.gd")
 var freight=Yard.new()
 var saved_yard
 var saved_train
 var saved_atlas
-var lab=preload("res://armory.gd").new()
-const Hunt=preload("res://bounty.gd")
+var lab=preload("res://src/combat/armory.gd").new()
+const Hunt=preload("res://src/combat/bounty.gd")
 var from_lab=false
 func practice(rescue=false,boss=0):
  if saved_yard==null:
   saved_atlas=atlas
   saved_yard=freight
   saved_train=s
- atlas=preload("res://railmap.gd").new()
+ atlas=preload("res://src/ui/railmap.gd").new()
  freight=Yard.new()
  atlas.enabled=true
  var n=atlas.n
@@ -99,9 +99,9 @@ func exit_practice():
   lab.note="演练结束    /    可更换装备再次试射"
  else:go_title()
  queue_redraw()
-var ride=preload("res://ride.gd").new()
-var stage_audio=preload("res://soundstage.gd").new()
-var machinery=preload("res://machinery.gd").new()
+var ride=preload("res://src/train/ride.gd").new()
+var stage_audio=preload("res://src/audio/soundstage.gd").new()
+var machinery=preload("res://src/audio/machinery.gd").new()
 var clock_time=0.0
 var volume=8
 var ambience=7
@@ -1299,7 +1299,7 @@ func draw_bench():
  text(300,721,"━━  错峰运行",16,GOLD)
  text(780,721,"图示范围   /   产量 0–16 块，温度 15–105 °C",16,PALE)
 # Long haul uses a separate account and never writes to the AS2/AS4 rankings.
-const Journey=preload("res://journey.gd")
+const Journey=preload("res://src/world/journey.gd")
 var rail=Journey.new()
 var touring=false
 var save_path="user://journey-06.dat"
@@ -1865,8 +1865,8 @@ func cab_action(id):
  if id!="quit_game":sound(0)
  return true
 
-const Station=preload("res://station.gd")
-var camp=preload("res://survival.gd").new()
+const Station=preload("res://src/ui/station.gd")
+var camp=preload("res://src/world/survival.gd").new()
 var camp_path="user://survival-08.dat"
 var on_run=false
 var camp_dirty=false

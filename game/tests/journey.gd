@@ -1,6 +1,6 @@
 extends SceneTree
-const Tour=preload("res://journey.gd")
-const Sim=preload("res://sim.gd")
+const Tour=preload("res://src/world/journey.gd")
+const Sim=preload("res://src/train/sim.gd")
 var path=OS.get_environment("ASHLINE_TEST_DIR").path_join("test-expedition-"+str(Time.get_ticks_usec())+".dat") if OS.get_environment("ASHLINE_TEST_DIR")!="" else "user://test-expedition-"+str(Time.get_ticks_usec())+".dat"
 var failures=0
 var tests=0

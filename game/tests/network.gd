@@ -1,6 +1,6 @@
 extends SceneTree
-const Net=preload("res://network.gd")
-const Fleet=preload("res://freight.gd")
+const Net=preload("res://src/world/network.gd")
+const Fleet=preload("res://src/train/freight.gd")
 var checks=0
 var errors=0
 func test(ok,why):

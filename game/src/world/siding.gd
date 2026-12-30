@@ -1,6 +1,6 @@
 extends RefCounted
-const F=preload("res://frontier.gd")
-const Yard=preload("res://marshalling.gd")
+const F=preload("res://src/world/frontier.gd")
+const Yard=preload("res://src/train/marshalling.gd")
 var previous
 var train
 var site=-1

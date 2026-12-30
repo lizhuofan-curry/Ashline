@@ -1,11 +1,11 @@
 extends RefCounted
-const Stock=preload("res://rolling_stock.gd")
+const Stock=preload("res://src/train/rolling_stock.gd")
 const SIZE=668.0
 const DARK=Color("111e27")
 const RAIL=Color("586872")
 const TASKS=["回收捆扎件","动力巡检","接通备用电芯","装甲巡检","制动巡检","校准行车钟"]
 const NOTES=["到站额外获得 1 零件","分布动力由车头自动控制","本段电量上限增加 1 kWh","装甲自动拦截落石","制动力已计入停车预测","本段交付时限增加 3 秒"]
-const Service=preload("res://service.gd")
+const Service=preload("res://src/world/service.gd")
 var emergency=false
 var slow=true
 var fixing=-1

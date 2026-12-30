@@ -1,4 +1,4 @@
-extends "res://black_flag.gd"
+extends "res://src/combat/black_flag.gd"
 # Phase changes affect future wind-ups only. Committed shots keep their clock.
 const PHASE=["","Ⅰ  破盾","Ⅱ  突入","Ⅲ  过载"]
 const GUN=["","双联炮","弧光塔"]

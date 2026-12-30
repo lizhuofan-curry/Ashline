@@ -1,11 +1,11 @@
-extends "res://signals.gd"
+extends "res://src/ui/signals.gd"
 
 # Guided runs use the standard order, simulation and clock. Only the input
 # surface and teaching pauses differ. Never submit a guided score.
 enum { OFF, READY, ACCEL, IGNITE, FORGE, SHUT, COAST }
 var stage=OFF
 var more=false
-var sign=preload("res://nameplate.gd").new()
+var sign=preload("res://src/ui/nameplate.gd").new()
 func reset():
  stage=OFF
  more=false

@@ -1,5 +1,5 @@
 extends "res://tests/combat.gd"
-const F=preload("res://frontier.gd")
+const F=preload("res://src/world/frontier.gd")
 func pointer(p,mode):
  var e=InputEventMouseMotion.new() if mode==1 else InputEventMouseButton.new()
  e.position=p

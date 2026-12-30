@@ -1,6 +1,6 @@
 extends RefCounted
 const Rooms=preload("res://art/interiors.png")
-const Stock=preload("res://rolling_stock.gd")
+const Stock=preload("res://src/train/rolling_stock.gd")
 const INK=Color("081018")
 const STEEL=Color("435462")
 const LIGHT=Color("91a9b1")

@@ -1,6 +1,6 @@
 extends SceneTree
-const Fleet=preload("res://freight.gd")
-const Tech=preload("res://research.gd")
+const Fleet=preload("res://src/train/freight.gd")
+const Tech=preload("res://src/combat/research.gd")
 func _initialize():
  var passed=0
  for m in range(3):

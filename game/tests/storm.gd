@@ -1,6 +1,6 @@
 extends SceneTree
-const Sim=preload("res://sim.gd")
-const Tour=preload("res://journey.gd")
+const Sim=preload("res://src/train/sim.gd")
+const Tour=preload("res://src/world/journey.gd")
 var checks=0
 var failures=0
 var scene

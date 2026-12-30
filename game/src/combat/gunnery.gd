@@ -1,5 +1,5 @@
 extends RefCounted
-const Lab=preload("res://armory.gd")
+const Lab=preload("res://src/combat/armory.gd")
 const METAL=Color("223849")
 const RED=Color("ff764e")
 const PEARL=Color("f6edd9")

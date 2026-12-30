@@ -1,6 +1,6 @@
 extends RefCounted
 const Relief=preload("res://art/north_relief.png")
-const F=preload("res://frontier.gd")
+const F=preload("res://src/world/frontier.gd")
 const FIELD=Rect2(43,128,913,491)
 const HUB=[Vector2(122,376),Vector2(309,267),Vector2(313,487),Vector2(503,369),Vector2(687,254),Vector2(694,490),Vector2(866,375)]
 const SPUR=[Vector2(138,230),Vector2(431,196),Vector2(171,519),Vector2(527,516),Vector2(829,217),Vector2(843,524),Vector2(918,278)]

@@ -1,5 +1,5 @@
 extends RefCounted
-const S=preload("res://signals.gd")
+const S=preload("res://src/ui/signals.gd")
 # Hand-lettered engine number plate. Stroke endpoints are on a 25-cell grid.
 # Runs also carry the light and chipped metal layers, calculated only once.
 const GLYPHS=[

@@ -1,6 +1,6 @@
 extends RefCounted
-var view=preload("res://interior.gd").new()
-const Service=preload("res://service.gd")
+var view=preload("res://src/crew/interior.gd").new()
+const Service=preload("res://src/world/service.gd")
 const PLATE=Color("162731")
 const EDGE=Color("46616c")
 const BLACK=Color("081219")

@@ -182,7 +182,7 @@ func run():
  for i in range(200):w.tick(g)
  verify(f.damage.spare_delta==-1 and f.damage.state[0]==0,"resume after lock")
  # Dedicated edge cases use copies, never overwrite the test trip.
- var lab=preload("res://network.gd").new()
+ var lab=preload("res://src/world/network.gd").new()
  lab.start_world(1)
  lab.a.hp[2]=61
  lab.a.smoke=4

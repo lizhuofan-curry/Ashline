@@ -1,9 +1,9 @@
-extends "res://survival.gd"
+extends "res://src/world/survival.gd"
 # Reuse the original crew, health rules and rotating save writer with a
 # separate itinerary schema. A day advances only on arrival or a depot shift.
-const Frontier=preload("res://frontier.gd")
-const Fleet=preload("res://freight.gd")
-const Tech=preload("res://research.gd")
+const Frontier=preload("res://src/world/frontier.gd")
+const Fleet=preload("res://src/train/freight.gd")
+const Tech=preload("res://src/combat/research.gd")
 const DAYS=9
 const CITIES=["北港","冰湖镇","灰井","石脊城","雾岭","残桥镇","晨星港"]
 const TRACKS=[[0,1,0],[0,2,1],[1,2,0],[1,3,1],[2,3,2],[1,4,0],[2,5,2],[3,4,0],[3,5,1],[4,5,1],[4,6,2],[5,6,0]]
@@ -12,7 +12,7 @@ const KEYS=["food","fuel","parts"]
 const TARIFF=[[4,10,11],[3,15,14],[7,7,15],[6,12,7],[4,14,12],[8,8,8],[9,15,14]]
 const TASK=["物资运输","救援专列","高危急送"]
 const HAZARD=["黑旗列车","废弃站台","铁路封锁"]
-var watch=preload("res://watch.gd").new()
+var watch=preload("res://src/crew/watch.gd").new()
 var target=-1
 var choice=-1
 var active=false

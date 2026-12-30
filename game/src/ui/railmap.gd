@@ -1,8 +1,8 @@
 extends RefCounted
-const Network=preload("res://network.gd")
-const View=preload("res://network_view.gd")
-var survey=preload("res://survey_map.gd").new()
-var siding=preload("res://siding.gd").new()
+const Network=preload("res://src/world/network.gd")
+const View=preload("res://src/ui/network_view.gd")
+var survey=preload("res://src/ui/survey_map.gd").new()
+var siding=preload("res://src/world/siding.gd").new()
 var n=Network.new()
 var enabled=false
 var note=""

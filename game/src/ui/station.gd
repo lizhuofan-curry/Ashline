@@ -1,5 +1,5 @@
 extends RefCounted
-const C=preload("res://survival.gd")
+const C=preload("res://src/world/survival.gd")
 const DARK=Color("091722")
 const BLUE=Color("132735")
 const EDGE=Color("334958")

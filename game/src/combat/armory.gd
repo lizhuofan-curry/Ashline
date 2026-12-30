@@ -1,5 +1,5 @@
 extends RefCounted
-const Tech=preload("res://research.gd")
+const Tech=preload("res://src/combat/research.gd")
 const EDGE=Color("38505e")
 const PLATE=Color("102631")
 const PAINT=Color("e2eced")

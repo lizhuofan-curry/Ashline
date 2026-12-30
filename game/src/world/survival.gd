@@ -1,5 +1,5 @@
 extends RefCounted
-const Sim=preload("res://sim.gd")
+const Sim=preload("res://src/train/sim.gd")
 const ROUTE=[0,1,2,1,0,2]
 const STOPS=["北港","冰湖","石脊","灰井","雾岭","残桥","晨星港"]
 const NAMES=["林岚","周野","沈桐","苏禾","程川"]

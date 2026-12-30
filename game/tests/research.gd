@@ -1,5 +1,5 @@
 extends "res://tests/combat.gd"
-const Tech=preload("res://research.gd")
+const Tech=preload("res://src/combat/research.gd")
 func confirm(i):
  g.action("node"+str(i))
  press(KEY_ENTER)

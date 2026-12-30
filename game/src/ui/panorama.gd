@@ -256,7 +256,7 @@ func pursuit(g,travel,p,t):
   var d=g.freight.duel
   if g.atlas.n.trip.get("boss",0):
    var id=g.atlas.n.trip.boss
-   preload("res://bounty.gd").armor(g,x+96,238,id,j,t,d!=null and d.hp[j]>0,d.stage if d!=null else 2)
+   preload("res://src/combat/bounty.gd").armor(g,x+96,238,id,j,t,d!=null and d.hp[j]>0,d.stage if d!=null else 2)
 func corridor(g,travel,scale,t):
  var p=travel/g.s.route[5]
  var city=origin if p<.5 else destination

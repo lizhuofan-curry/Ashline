@@ -1,7 +1,7 @@
 extends RefCounted
 # Freight contracts have their own composition and input protocol. Legacy
 # fixed four-car simulations and AS2/4/6 replays never enter this solver.
-const Sim=preload("res://sim.gd")
+const Sim=preload("res://src/train/sim.gd")
 const KIND=["货厢","动力厢","蓄电厢","装甲厢","制动厢","机车"]
 const INFO=["交付 40 吨物资","分布牵引 +500 kW","可用电量 +10 kWh","穿越落石区免限速","额外制力 55 kN"]
 const FIT=["标准","强电缆","重车钩","制动组"]
@@ -87,9 +87,9 @@ func reset():
  score=0
  acceleration=0
  force=0
-const Tech=preload("res://research.gd")
+const Tech=preload("res://src/combat/research.gd")
 var kit
-const Damage=preload("res://damage.gd")
+const Damage=preload("res://src/train/damage.gd")
 var damage
 func kind(i):
  return cars[i][0] if i<cars.size() else 5

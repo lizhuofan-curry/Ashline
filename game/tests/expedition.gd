@@ -1,5 +1,5 @@
 extends SceneTree
-const Camp=preload("res://survival.gd")
+const Camp=preload("res://src/world/survival.gd")
 var total=0
 var failures=0
 func test(ok,msg):

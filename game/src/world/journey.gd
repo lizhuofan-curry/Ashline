@@ -1,7 +1,7 @@
 extends RefCounted
 
 # State at a depot is the checkpoint. A running leg never changes that state.
-const Sim=preload("res://sim.gd")
+const Sim=preload("res://src/train/sim.gd")
 const YARDS=["北港货场","冰湖中继站","山口机务段","赤风终点站"]
 const PRICES=[4,6,8,9]
 var state={}

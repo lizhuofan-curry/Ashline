@@ -1,5 +1,5 @@
 extends SceneTree
-const Sim=preload("res://sim.gd")
+const Sim=preload("res://src/train/sim.gd")
 
 func _init():
  var count=0

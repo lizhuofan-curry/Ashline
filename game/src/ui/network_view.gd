@@ -1,5 +1,5 @@
 extends RefCounted
-const Service=preload("res://service.gd")
+const Service=preload("res://src/world/service.gd")
 const EDGE=Color("385460")
 const STEEL=Color("122633")
 const DIM=Color("a3bac1")

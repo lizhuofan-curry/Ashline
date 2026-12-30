@@ -1,5 +1,5 @@
 extends SceneTree
-const Fleet=preload("res://freight.gd")
+const Fleet=preload("res://src/train/freight.gd")
 var count=0
 var fails=0
 func check(ok,label):

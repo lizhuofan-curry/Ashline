@@ -9,7 +9,7 @@ const EXCLUDED=[4,5,6,9,10,15,20,21,25,26,27,31,32,37,42,43,47,48,53,54,59,60,64
 const DT=0.05
 const BASE="0123456789abcdefghijklmnopqrstuvwxyz"
 const MEDALS=["未送达","铜章","银章","金章"]
-const Incident=preload("res://incident.gd")
+const Incident=preload("res://src/world/incident.gd")
 var incident=null
 func enable_risk(id):
  if incident or classic or t or commands.size() or id<1 or id>Incident.TOTAL:return false
