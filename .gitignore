@@ -1,0 +1,29 @@
+.godot/
+export_credentials.cfg
+build/
+.DS_Store
+
+# Local signing and export files
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.pass
+*.mobileprovision
+.env
+.env.*
+signing/
+*.apk
+*.aab
+*.pck
+*.exe
+*.app/
+*.zip
+
+# Local playtest profiles
+*.dat
+*.dat.bak
+*.log
+records.ini
