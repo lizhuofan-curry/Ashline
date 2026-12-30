@@ -349,17 +349,20 @@ func report(g):
  if rank==1:tip="下次保住尾厢可获得银章。"
  if rank==2:tip="保住尾厢，再多交 %d 块就能拿到金章。"%(4+n)
  if rank==3:tip="金章到手！分享挑战码，让朋友和你的行车轨迹竞速。"
- g.mid(720,318,tip,22,PAPER)
- g.line(324,349,1116,349,SLATE,2)
+ g.text(321,315,"下一次调整",17,GOLD)
+ g.mid(720,346,tip,21,PAPER)
+ g.text(321,370,g.failure_guidance(why),17,GOLD)
+ g.text(824,370,g.retry_preservation(),16,MINT)
+ g.line(324,389,1116,389,SLATE,2)
  var data=[["用时","%.2f s"%(s.t/20.)],["钢板","%d / %d"%[s.plates(),s.route[7]]],["峰温","%.1f °C"%s.peak],["用电","%.2f kWh"%(s.used+s.extra_used)]]
  for j in range(4):
-  g.mid(417+202*j,388,data[j][0],18,DIM)
-  g.mid(417+202*j,429,data[j][1],26,PAPER)
+  g.mid(417+202*j,423,data[j][0],18,DIM)
+  g.mid(417+202*j,458,data[j][1],26,PAPER)
  var notes=[]
  if g.ghost.size():notes.append("对手   "+g.rival)
  if s.incident:notes.append(s.incident.report() if s.incident.safe else "调度 %02d    ·    %d m 处中止"%[s.incident.bulletin,s.x])
  if s.trips:notes.append("跳闸 %d 次   ·   首次在 %.1f 秒，接头 %d 达到 %d / %d kW"%[s.trips,s.power_log[0][0]/20.,s.power_log[0][1]+1,s.power_log[0][2],s.power_log[0][3]])
- for j in range(notes.size()):g.mid(720,465+25*j,notes[j],17,DIM)
+ for j in range(notes.size()):g.mid(720,490+20*j,notes[j],16,DIM)
  button(g,324,539,250,65,"再跑一次","retry",not rank,"play")
  button(g,595,539,250,65,"分享挑战码","share")
  button(g,866,539,250,65,"下一条线","next",rank>0,"junction")

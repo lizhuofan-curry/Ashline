@@ -398,6 +398,21 @@ func _process(delta):
  if live or last_mouse!=get_local_mouse_position():
   last_mouse=get_local_mouse_position()
   queue_redraw()
+func failure_guidance(reason):
+ match reason:
+  "钢板不足":return "提早开炉，达到目标后立刻关炉，把电量留给过桥。"
+  "冷却回路过热":return "温度接近 90°C 就开泵，必要时先停炉再冷却。"
+  "风暴追上列车":return "先提速再开炉，达到钢板目标后关炉，减少低速拖行。"
+  "失电停车":return "少用冷却泵和额外设备，接近桥头前保留牵引电量。"
+  "坡口验货未通过":return "进入 344 米坡口前，先准备至少 6 块钢板。"
+  "桥跨坍塌":return "入桥前降到限速以内，看到限速提示就先切换低档。"
+  "积雪困车":return "在积雪段保持牵引，不要让车速降到零。"
+  "机舱失火":return "先暂停并派乘员灭火，再恢复牵引继续行驶。"
+  _:return "观察右侧仪表，先处理红色警报，再继续加速。"
+
+func retry_preservation():
+ return "本次重试保留当前编组、研究和已解锁路线。"
+
 func save_result():
  if s.medal()==0 or testing:return
  var name_key=s.record_key()
