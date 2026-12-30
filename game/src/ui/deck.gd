@@ -184,6 +184,16 @@ func coach(g):
  g.mid(720,47,"调 度 台    /    0%d   —   03"%(step+1),17,GOLD)
  g.mid(722,96,hint,33,Color(DARK,.85))
  g.mid(720,93,hint,33,PAPER)
+ var control_hint=""
+ match stage:
+  READY: control_hint="点下方发车" if g.mobile else "空格键 / 点击发车"
+  ACCEL: control_hint="点下方暂停" if g.mobile else "空格键 / 点击暂停"
+  IGNITE: control_hint="点熔炉开始制板" if g.mobile else "按 2 或点击熔炉开炉"
+  FORGE: control_hint="观察钢板数量，准备关炉"
+  SHUT: control_hint="点熔炉停火，恢复牵引" if g.mobile else "按 2 或点击熔炉关炉"
+  COAST: control_hint="点下方继续前进" if g.mobile else "空格键 / 点击继续前进"
+ if control_hint:
+  g.mid(720,126,control_hint,18,GOLD)
  if waiting:
   var x=36+350*s.order.find(1)
   var rect=Rect2(x,284,320,219)
