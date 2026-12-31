@@ -8,11 +8,39 @@ const DEFINITIONS={
  "storm_runner":["穿过风暴","完成一段灾难调度"],
  "share_run":["发车广播","复制并分享一条行车记录"]
 }
+const STEAM_IDS={
+ "first_dispatch":"ASHLINE_FIRST_DISPATCH",
+ "gold_delivery":"ASHLINE_GOLD_DELIVERY",
+ "physics_aware":"ASHLINE_PHYSICS_AWARE",
+ "clean_run":"ASHLINE_CLEAN_RUN",
+ "storm_runner":"ASHLINE_STORM_RUNNER",
+ "share_run":"ASHLINE_SHARE_RUN"
+}
+const ICONS={
+ "first_dispatch":"res://art/achievements/%s/first_dispatch.png",
+ "gold_delivery":"res://art/achievements/%s/gold_delivery.png",
+ "physics_aware":"res://art/achievements/%s/physics_aware.png",
+ "clean_run":"res://art/achievements/%s/clean_run.png",
+ "storm_runner":"res://art/achievements/%s/storm_runner.png",
+ "share_run":"res://art/achievements/%s/share_run.png"
+}
+
 var path=""
+var steam=null
 var unlocked={}
 var pending=[]
+func connect_steam():
+ if Engine.has_singleton("Steam"):
+  steam=Engine.get_singleton("Steam")
+func pump():
+ if steam and steam.has_method("run_callbacks"):steam.run_callbacks()
+func sync_steam(id):
+ if not steam or not STEAM_IDS.has(id):return
+ if steam.has_method("setAchievement"):steam.setAchievement(STEAM_IDS[id])
+ if steam.has_method("storeStats"):steam.storeStats()
 func open(file):
  path=file
+ connect_steam()
  var cfg=ConfigFile.new()
  if cfg.load(path)!=OK:return
  for id in DEFINITIONS:
@@ -27,6 +55,7 @@ func unlock(id):
  unlocked[id]=true
  pending.append(id)
  save()
+ sync_steam(id)
  return true
 func record_result(run):
  unlock("first_dispatch")
@@ -42,5 +71,10 @@ func take_notice():
  for id in pending:names.append(DEFINITIONS[id][0])
  pending.clear()
  return "成就解锁 · "+"、".join(names)
+func steam_id(id):
+ return STEAM_IDS.get(id,"")
+func icon_path(id,achieved=true):
+ return (ICONS.get(id,"")%["unlocked" if achieved else "locked"])
+
 func summary():
  return "%d / %d 成就"%[unlocked.size(),DEFINITIONS.size()]

@@ -324,6 +324,7 @@ func _notification(what):
   held=false
   queue_redraw()
 func _process(delta):
+ achievements.pump()
  manifest.view.advance(self,delta)
  deck.advance(self,delta)
  if panel=="title" and motion:

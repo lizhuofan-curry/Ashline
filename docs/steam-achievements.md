@@ -14,3 +14,7 @@
 Steamworks 接入时只需要在成就记录层增加一个 provider，将 `unlock(id)` 映射为 Steam UserStats 的 `SetAchievement`、`StoreStats` 调用。游戏逻辑和离线存档格式保持不变。
 
 上线前需要在 Steamworks 后台创建同名 API 名称，并分别配置中英文显示名、说明和图标。
+
+## 图标资源
+
+已生成 256×256 PNG 图标，彩色版本位于 `art/achievements/unlocked/`，灰度版本位于 `art/achievements/locked/`。图标素材采用统一的深蓝、黄铜、冰青像素风格，上传 Steamworks 时按每个 API Name 配置 Achieved Icon 和 Unachieved Icon。
