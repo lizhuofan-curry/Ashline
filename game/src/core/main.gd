@@ -761,7 +761,12 @@ func box(x,y,w,h,color):
 func line(x,y,a,b,c,w=1):
  draw_line(Vector2(x,y),Vector2(a,b),c,w,true)
 func text(x,y,value,size=18,color=Color.WHITE):
- draw_string(font,Vector2(x,y),str(value),HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+ var label=str(value)
+ # Keep pixel text legible over snow, fire and moving scenery. The outline is
+ # deliberately subtle and disabled for already-dark labels.
+ if color.r+color.g+color.b>0.42:
+  draw_string_outline(font,Vector2(x,y),label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,2,Color(INK,.86))
+ draw_string(font,Vector2(x,y),label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 func mid(x,y,value,size=18,color=Color.WHITE):
  text(x-font.get_string_size(str(value),HORIZONTAL_ALIGNMENT_LEFT,-1,size).x/2,y,value,size,color)
 func pad(x,y,w,h,label,id,active=false,lit=null):
