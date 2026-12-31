@@ -5,11 +5,11 @@
 <p align="center"><img src="docs/ride.gif" width="100%" alt="灰烬桥游戏实录：雪山列车在行驶中炼钢，工程师进入蓄电厢灭火并焊修"></p>
 
 <p align="center">
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.21.0/Ashline-0.21-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.21.0/Ashline-0.21-macOS.zip"><b>🍎 macOS</b></a>　│　
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.22.2/Ashline-0.22.2-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.22.2/Ashline-0.22.2-macOS.zip"><b>🍎 macOS</b></a>　│　
   <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.21.0/Ashline-0.21-Android.apk"><b>📱 Android APK</b></a>
 </p>
-<p align="center">单人离线 · 简体中文 · Godot 4.8　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.22.2">v0.22.2 UI 优化与源码说明</a></p>
+<p align="center">单人离线 · 简体中文 · Godot 4.8　/　Windows 与 macOS 已更新至 v0.22.2　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.22.2">v0.22.2 UI 优化与源码说明</a></p>
 
 ## <img src="docs/icons/bolt.svg" width="28" alt=""> 刚好够电。前提是你舍得关炉。
 
