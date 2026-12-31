@@ -619,8 +619,11 @@ func action(id):
    note="已复制挑战码"
   "copy_result":
    if panel=="result":
-    DisplayServer.clipboard_set(result_summary())
-    if not testing:achievements.record_share()
+    var summary=result_summary()
+    DisplayServer.clipboard_set(summary)
+    if not testing:
+     achievements.record_share()
+     achievements.publish_result(summary)
     note="已复制本局行车记录"
   "load":
    if not challenge(DisplayServer.clipboard_get()):note="需要有效的 AS6、AS4 或 AS2 挑战码"

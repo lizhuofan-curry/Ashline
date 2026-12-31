@@ -38,6 +38,10 @@ func sync_steam(id):
  if not steam or not STEAM_IDS.has(id):return
  if steam.has_method("setAchievement"):steam.setAchievement(STEAM_IDS[id])
  if steam.has_method("storeStats"):steam.storeStats()
+func publish_result(summary):
+ if not steam or not steam.has_method("setRichPresence"):return false
+ steam.setRichPresence("ashline_result",summary.left(255))
+ return true
 func open(file):
  path=file
  connect_steam()

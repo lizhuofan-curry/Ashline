@@ -18,3 +18,7 @@ Steamworks 接入时只需要在成就记录层增加一个 provider，将 `unlo
 ## 图标资源
 
 已生成 256×256 PNG 图标，彩色版本位于 `art/achievements/unlocked/`，灰度版本位于 `art/achievements/locked/`。图标素材采用统一的深蓝、黄铜、冰青像素风格，上传 Steamworks 时按每个 API Name 配置 Achieved Icon 和 Unachieved Icon。
+
+## 结果分享
+
+结算页的“复制行车记录”会生成一段不超过 Steam Rich Presence 单值长度的摘要。检测到 Steamworks singleton 时，适配层还会写入 `ashline_result` Rich Presence key，便于 Overlay 或好友列表显示当前结果。未连接 Steam 时仍保留剪贴板分享。
