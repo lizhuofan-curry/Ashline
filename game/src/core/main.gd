@@ -974,9 +974,14 @@ func draw_hud():
  elif s.hazard()>=0:notice="接头 %d 超载   /   %.1f 秒后跳闸，请减载"%[s.hazard()+1,(Sim.TRIP_STEPS-s.overload[s.hazard()])/20.0]
  elif not live and not testing:notice="限时交付 %d 块   ·   %s"%[s.route[7],s.route[10]] if not s.t else "已暂停   /   可预设开关"
  elif not s.on_grid():notice="电量耗尽   /   惯性滑行"
- elif s.temp>=90:
+ elif s.incident and s.m==0 and s.incident.warning(s) and s.v>s.incident.speed_limit(s.mass())*.85:
+  notice="前方限速 %.1f km/h   /   立即减速"%(s.incident.speed_limit(s.mass())*3.6)
+ elif s.temp>=85:
   if not s.present(2):notice="水泵已脱离   /   关炉滑行降温"
-  else:notice="高温   /   留意温度趋势" if s.pump else "高温   /   按 3 开泵"
+  elif s.temp>=90:notice="高温   /   留意温度趋势" if s.pump else "高温   /   按 3 开泵"
+  else:notice="升温预警 %.1f°C   /   提前开泵或关炉"%s.temp
+ elif s.remaining()<2.0 and s.x<s.route[5]:
+  notice="电量危险 %.1f kWh   /   关闭非必要设备并保留滑行距离"%s.remaining()
  elif s.m==1 and s.x<344 and s.plates()<6:notice="距验货 %d m   /   必须备齐 6 块"%ceili(344-s.x)
  elif s.plates()<s.route[7] and not s.present(1):notice="已失去熔炉，无法完成交付。按 R 重开"
  elif s.plates()<s.route[7] and not s.heat and time<(s.route[7]-s.plates())*600.0/(s.furnace_kw()*.68)+6:notice="交付临近   /   按 2 开炉"
