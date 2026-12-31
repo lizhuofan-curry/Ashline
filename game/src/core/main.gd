@@ -646,7 +646,30 @@ func _input(e):
    return
   if e is InputEventMouse and e.device==-1:return
  controls(e)
+func controller_key(e):
+ if not (e is InputEventJoypadButton and e.pressed):return 0
+ match e.button_index:
+  JOY_BUTTON_A:return KEY_ENTER
+  JOY_BUTTON_B:return KEY_ESCAPE
+  JOY_BUTTON_DPAD_UP:return KEY_UP
+  JOY_BUTTON_DPAD_DOWN:return KEY_DOWN
+  JOY_BUTTON_DPAD_LEFT:return KEY_LEFT
+  JOY_BUTTON_DPAD_RIGHT:return KEY_RIGHT
+ return 0
+
 func controls(e):
+ var pad_key=controller_key(e)
+ if pad_key:
+  mouse_focus=false
+  if panel=="title":
+   deck.nav(self,pad_key)
+  elif pad_key==KEY_ESCAPE:
+   action("cab_back" if panel in ["settings","pause","quit_ask","home_ask"] else "back")
+  elif pad_key==KEY_ENTER and panel=="pause":
+   action("cab_back")
+  elif pad_key==KEY_ENTER and panel=="home_ask":
+   action("home")
+  return
  if panel=="net_map" and not atlas.locked and atlas.survey.pointer(self,e):return
  var desk=freight.console
  if desk.dragging:
@@ -984,8 +1007,8 @@ func draw_hud():
   return
  var f=s.forces()
  var time=s.route[6]-s.t/20.0
- text(47,61,s.route[0],34)
- text(49,94,"%s   %d°C   ·   逆风 %d m/s"%[s.route[1],s.air,s.wind],18,PALE)
+ text(72,61,s.route[0],34)
+ text(72,94,"%s   %d°C   ·   逆风 %d m/s"%[s.route[1],s.air,s.wind],18,PALE)
  var mins=floori(world.hour*60)
  text(216,58,"%02d∶%02d"%[floori(mins/60.0),mins%60],18,GOLD)
  deck.icon(self,624,46,"clock",RED if time<10 else GOLD,1.22)

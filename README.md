@@ -9,7 +9,7 @@
   <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.21.0/Ashline-0.21-macOS.zip"><b>🍎 macOS</b></a>　│　
   <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.21.0/Ashline-0.21-Android.apk"><b>📱 Android APK</b></a>
 </p>
-<p align="center">单人离线 · 简体中文 · Godot 4.8　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.21.0">v0.21.0 试玩版与安装说明</a></p>
+<p align="center">单人离线 · 简体中文 · Godot 4.8　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.22.2">v0.22.2 UI 优化与源码说明</a></p>
 
 ## <img src="docs/icons/bolt.svg" width="28" alt=""> 刚好够电。前提是你舍得关炉。
 
@@ -53,7 +53,9 @@
 | 发车、暂停 | 空格 | 右下角开关 |
 | 牵引、熔炉、水泵 | 1、2、3 或点车厢 | 点车厢或拨片 |
 | 地图、车内缩放 | 滚轮 | 双指捏合 |
-| 返回 | Esc | 系统返回键 |
+| 返回 | Esc / 手柄 B | 系统返回键 |
+| 主菜单导航 | 方向键 / 手柄十字键 | 触控点按 |
+| 减少动态效果 | 工具 → 系统设置 | 工具 → 系统设置 |
 
 <details>
 <summary>运行新手体验与触控回归</summary>
@@ -66,7 +68,7 @@ godot --headless --path . --script res://tests/experience.gd
 godot --headless --path . --script res://tests/phone.gd
 ```
 
-[物理模拟](sim.gd) · [试驾与仪表](deck.gd) · [像素字标](nameplate.gd) · [触控转接](phone.gd) · [测试脚本](tests)
+[物理模拟](game/src/train/sim.gd) · [试驾与仪表](game/src/ui/deck.gd) · [像素字标](game/src/ui/nameplate.gd) · [触控转接](game/src/ui/phone.gd) · [测试脚本](game/tests)
 
 </details>
 
@@ -74,4 +76,6 @@ godot --headless --path . --script res://tests/phone.gd
 
 本项目采用 [MIT + NO CLAUDE 许可（MITNC-1.0）](LICENSE)。许可允许未被排除的使用者修改、再分发和商用。Anthropic 及许可列明的相关主体与系统受排除条款约束。分发时请保留版权、许可与排除条款。以 [LICENSE](LICENSE) 英文全文为准。
 
-第三方组件各自沿用原许可，包括 [Godot Engine](https://godotengine.org/license/) 和 [Noto Sans SC 字体](android_only/OFL.txt)。部分场景、列车图集和橘猫表情包使用生成式图像工具制作。表情包为发布配图。README 的六枚像素图标取自游戏的 [像素图案](pixel.gd)。
+第三方组件各自沿用原许可，包括 [Godot Engine](https://godotengine.org/license/) 和 [Noto Sans SC 字体](game/android_only/OFL.txt)。部分场景、列车图集和橘猫表情包使用生成式图像工具制作。表情包为发布配图。README 的六枚像素图标取自游戏的 [像素图案](game/src/ui/pixel.gd)。
+
+本轮 UI 改动包含手柄菜单焦点、减少动态效果开关和 5% 安全区内的关键 HUD 文本。成就图标位于 [game/art/achievements](game/art/achievements)。

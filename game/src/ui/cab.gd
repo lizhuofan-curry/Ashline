@@ -5,8 +5,8 @@ const BRASS=Color("ffc470")
 const WHITE=Color("e7edf1")
 const FADED=Color("a9bfca")
 static func title(g):
- var t=g.clock_time
- var drift=sin(t*.14)*18
+ var t=g.clock_time if g.motion else 0.0
+ var drift=sin(t*.14)*18 if g.motion else 0.0
  g.draw_texture_rect(g.SCENERY[0],Rect2(-84+drift,-62,1640,840),false)
  g.box(0,0,1440,810,Color(.025,.07,.12,.16))
  # Overhead power lines recede above the bridge.
@@ -93,7 +93,7 @@ static func dialog(g):
    g.pad(881,y,55,40,"+",name_+"+")
    g.text(949,y+27,"%d%%"%(level*10),17,FADED)
   g.pad(432,top+268,267,46,"声音    /    "+("静音" if g.mute else "开启"),"sound")
-  g.pad(729,top+268,277,46,"动态效果    /    "+("完整" if g.motion else "精简"),"motion")
+  g.pad(729,top+268,277,46,"减少动态效果    /    "+("关闭" if g.motion else "开启"),"motion")
   if g.mobile:g.text(432,top+364,"横屏触控    /    系统返回键",17,FADED)
   else:g.pad(432,top+334,267,46,"窗口与全屏    F11","screen")
   g.pad(729,top+334,277,46,"引擎与许可","licenses")

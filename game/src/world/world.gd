@@ -81,6 +81,7 @@ func sky(g,pos,t):
   var c=[Color("b6cff1"),Color("a3d7dc"),Color("ec9a58")][g.s.m]
   glow(g,x,y,306,24+i%4*11,Color(c,(.07+storm*.16)*(1.0-dark*.58)))
 func weather(g,travel,t):
+ if not g.motion:t=0.0
  var m=g.s.m
  var vel=[92.0,498.0,-49.0][m]
  var count=int((110+storm*144) if g.motion else 32)
