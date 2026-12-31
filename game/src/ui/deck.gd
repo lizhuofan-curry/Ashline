@@ -113,6 +113,9 @@ func nav(g,keycode):
   _:return false
  return true
 func home(g):
+ if g.mobile:
+  mobile_more(g) if more else mobile_home(g)
+  return
  if more:
   cut(g,67,270,824,490,Color("091724f7"),20,SLATE)
   var n=0
@@ -144,6 +147,53 @@ func home(g):
   icon(g,93,747,"exit",GOLD if focus==4 else DIM)
   g.text(120,754,"退出游戏",19,GOLD if focus==4 else DIM)
  g.text(1203,754,"ASHLINE   /   0.21",17,DIM)
+
+# Android uses a task-first entrance instead of exposing the desktop feature
+# tree. Every card answers what the player is doing before showing a control.
+func mobile_home(g):
+ g.box(54,54,1332,702,Color("08151fe8"))
+ g.draw_rect(Rect2(58,58,1324,694),Color("526b76"),false,2)
+ link(g,1218,78,132,"设置","settings","settings")
+ g.text(98,166,"你是末日列车工程师",34,PAPER)
+ g.text(98,204,"在风暴抵达前，把钢板送过桥。点击按钮就能完成全部操作。",20,DIM)
+ g.text(98,244,"第一次游玩建议从“新手试驾”开始，系统会一步一步教你。",18,GOLD)
+ cut(g,84,282,566,350,Color("0d202c"),16,SLATE)
+ g.text(116,321,"推荐路线",21,GOLD)
+ button(g,116,344,500,76,"新手试驾   ·   逐步教学","learn",true)
+ button(g,116,438,500,76,"开始驾驶   ·   自由操作","cab_start")
+ g.text(116,548,"驾驶时只需要点击车厢和底部操作条。",17,DIM)
+ g.text(116,579,"不要记键盘按键，手机界面会给出下一步提示。",17,DIM)
+ g.text(116,630,"推荐顺序   试驾  →  驾驶  →  开放铁路",16,MINT)
+ cut(g,682,282,624,350,Color("0d202c"),16,SLATE)
+ g.text(714,321,"选择玩法",21,GOLD)
+ g.text(714,370,"开放铁路   规划路线并探索地图",20,PAPER)
+ g.text(714,420,"三站联运   连续完成三段运输",20,PAPER)
+ g.text(714,470,"自由编组   调整车厢和设备",20,PAPER)
+ g.text(714,520,"灾难挑战   应对实时事故和追击",20,PAPER)
+ g.text(714,584,"这些玩法会在下一页按类别展示。",17,DIM)
+ button(g,714,624,550,62,"更多玩法   ·   按类别选择","more")
+ g.text(1200,725,"横屏触控   ·   右上角设置",16,DIM)
+
+func mobile_more(g):
+ g.box(54,54,1332,702,Color("08151fe8"))
+ g.draw_rect(Rect2(58,58,1324,694),Color("526b76"),false,2)
+ g.text(98,132,"更多玩法",34,PAPER)
+ g.text(98,170,"按目标选择玩法，不需要记忆键盘按键。",19,DIM)
+ var groups=[
+  ["探索与运输", [["开放铁路","network"],["三站联运","tour"]]],
+  ["编组与挑战", [["自由编组","free_build"],["灾难挑战","risk"]]],
+  ["演练与追击", [["车厢救援","rescue"],["黑旗追击","drill"],["首领演练","bounty"]]]
+ ]
+ var xs=[98,500,902]
+ for i in range(groups.size()):
+  var x=xs[i]
+  cut(g,x,230,340,380,Color("0d202c"),14,SLATE)
+  g.text(x+24,270,groups[i][0],21,GOLD)
+  var items=groups[i][1]
+  for j in range(items.size()):
+   button(g,x+24,300+j*82,292,62,items[j][0],items[j][1])
+ g.text(98,690,"返回首页",17,DIM)
+ button(g,1160,674,174,52,"返回","more",true)
 
 var pulse=0.
 func advance(g,delta):

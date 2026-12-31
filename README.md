@@ -70,6 +70,8 @@ godot --headless --path . --script res://tests/phone.gd
 
 [物理模拟](game/src/train/sim.gd) · [试驾与仪表](game/src/ui/deck.gd) · [像素字标](game/src/ui/nameplate.gd) · [触控转接](game/src/ui/phone.gd) · [测试脚本](game/tests)
 
+移动端体验重构记录见 [`docs/mobile-ux-v0.22.3.md`](docs/mobile-ux-v0.22.3.md)。
+
 </details>
 
 ## <img src="docs/icons/book.svg" width="28" alt=""> 许可与素材

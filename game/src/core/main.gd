@@ -1045,6 +1045,12 @@ func draw_hud():
  if notice!="":
   deck.cut(self,432,143,576,54,Color(INK,.89),12)
   mid(720,178,notice,21,GOLD)
+ if mobile:
+  var goal="当前目标：在风暴抵达前，交付 %d 块钢板"%s.route[7]
+  if touring:goal="当前目标：完成第 %d / 3 段联运"%(s.m+1)
+  elif on_run:goal="当前目标：让生活舱和乘员安全抵达下一站"
+  box(72,111,1296,25,Color(INK,.82))
+  text(88,130,goal,16,ICE)
  for i in range(4):
   var car_type=s.order[i]
   if i==0 and s.lost:
