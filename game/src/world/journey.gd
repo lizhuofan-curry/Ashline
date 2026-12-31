@@ -181,13 +181,18 @@ func restore(path):
 func save(path):
  if not valid(state):return false
  var tmp=path+".pending"
+ var parent=ProjectSettings.globalize_path(path.get_base_dir())
+ if DirAccess.make_dir_recursive_absolute(parent)!=OK:return false
  var file=FileAccess.open(tmp,FileAccess.WRITE)
  if file==null:return false
  file.store_var(state,false)
  file.close()
  if read_data(tmp)!=state:return false
+ var absolute=ProjectSettings.globalize_path(path)
+ var backup=absolute+".bak"
  if not read_data(path).is_empty():
-  if DirAccess.rename_absolute(path,path+".bak")!=OK:return false
- if DirAccess.rename_absolute(tmp,path)!=OK:return false
+  if FileAccess.file_exists(backup) and DirAccess.remove_absolute(backup)!=OK:return false
+  if DirAccess.rename_absolute(absolute,backup)!=OK:return false
+ if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),absolute)!=OK:return false
  failure=""
  return true

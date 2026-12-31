@@ -51,8 +51,16 @@ func ticks(num):
  for i in range(num):g._process(.05)
 func run():
  folder=OS.get_environment("ASHLINE_TEST_DIR")
+ if folder=="":
+  folder=OS.get_environment("TMPDIR")
+  if folder!="":folder=folder.path_join("ashline-repair-tests")
+  else:folder="user://"
+  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
  render=DisplayServer.get_name()!="headless" and folder!=""
- path=(folder if folder else "user://").path_join("repair-%d.dat"%Time.get_ticks_usec())
+ path=folder.path_join("repair-%d.dat"%Time.get_ticks_usec())
+ for suffix in ["",".bak",".pending",".yard"]:
+  var stale=path+suffix
+  if FileAccess.file_exists(stale):DirAccess.remove_absolute(ProjectSettings.globalize_path(stale))
  spawn()
  var n=g.atlas.n
  await snap("menu14")
