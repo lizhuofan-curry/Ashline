@@ -398,6 +398,18 @@ func _process(delta):
  if live or last_mouse!=get_local_mouse_position():
   last_mouse=get_local_mouse_position()
   queue_redraw()
+func result_physics_summary():
+ var parts=["峰温 %.1f°C"%s.peak,"耗电 %.2f kWh"%(s.used+s.extra_used)]
+ if s.trips:parts.append("跳闸 %d 次"%s.trips)
+ if s.incident and s.m==0:parts.append("入桥 %.1f km/h"%(s.v*3.6))
+ return " · ".join(parts)
+
+func result_summary():
+ var rank=s.medal()
+ var title=["未送达","铜章","银章","金章"][rank]
+ var reason="原因："+s.reason if not rank else "结果：交付完成"
+ return "灰烬桥 · %s\n%s\n%s\n下一次调整：%s\n%s\n用时 %.2f 秒 · 钢板 %d/%d"%[title,reason,result_physics_summary(),failure_guidance(s.reason),retry_preservation(),s.t/20.,s.plates(),s.route[7]]
+
 func failure_guidance(reason):
  match reason:
   "钢板不足":return "提早开炉，达到目标后立刻关炉，把电量留给过桥。"
@@ -596,7 +608,11 @@ func action(id):
    sound(3)
   "copy":
    DisplayServer.clipboard_set(s.code())
-   note="已复制到剪贴板"
+   note="已复制挑战码"
+  "copy_result":
+   if panel=="result":
+    DisplayServer.clipboard_set(result_summary())
+    note="已复制本局行车记录"
   "load":
    if not challenge(DisplayServer.clipboard_get()):note="需要有效的 AS6、AS4 或 AS2 挑战码"
   "new":
