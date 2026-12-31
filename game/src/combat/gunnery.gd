@@ -33,7 +33,7 @@ static func render(g,yard,d,scale):
  var f=yard.f
  var s=f.train
  var demo=g.saved_yard!=null
- var back="返回档案    Esc" if d.boss and demo else ("返回改装    Esc" if g.lab.testing_kit else ("退出演练    Esc" if demo else "回编组场    Esc"))
+ var back="返回档案    Esc" if d.boss and demo else ("返回改装    Esc" if g.lab.testing_kit else ("退出练习    Esc" if demo else "回编组场    Esc"))
  var arc=d.attack=="电弧"
  var danger=d.incoming<=28 and not d.result
  var enemy=Vector2(d.nose()-100,238)
@@ -110,7 +110,7 @@ static func render(g,yard,d,scale):
  g.box(0,94,1440,4,METAL)
  g.box(0,94,1440*(1-d.age/float(d.LIMIT)),4,RED)
  g.box(41,23,6,50,RED)
- g.text(63,38,(d.variant+"   /   "+d.PHASE[d.stage]) if d.boss else ("演练" if demo else "黑旗")+"  /  "+d.variant,17,RED)
+ g.text(63,38,(d.variant+"   /   "+d.PHASE[d.stage]) if d.boss else ("练习" if demo else "黑旗")+"  /  "+d.variant,17,RED)
  g.text(62,75,"%.1f s"%((d.age if d.result else d.LIMIT-d.age)*.05),28,PEARL)
  g.text(258,36,"交火结束" if d.result or f.reason else "敌方%s    /    %.2f s"%[d.attack,d.incoming*.05],18,RED if danger else g.PALE)
  for j in range(16):g.box(258+16*j,57,13,10,(RED if danger else g.GOLD) if not d.result and j<ceil(16.0*d.incoming/d.cycle_ticks) else METAL)
@@ -125,25 +125,27 @@ static func render(g,yard,d,scale):
   g.text(47,581,f.reason if f.reason else d.result,30 if f.reason else 35,g.GOLD)
   g.text(45,638,"射击 %d 次     /     拦截 %d 次     /     规避 %d 次     /     中弹 %d 次"%[d.shots,d.blocks,d.evaded,d.impacts],22,g.PALE)
   if d.result:
-   g.text(45,696,("演练模拟    ·    不写入存档" if demo else "到站结算")+"    /    铁路币 %+d    零件 %+d    全员健康 %+d"%[d.payout[1],d.payout[4],d.payout[5]],21,g.ICE)
-  if f.damage.damaged() and not demo:g.text(45,751,"车厢受损    /    空格恢复后按 C 抢修，或按 X 预览脱钩",19,g.RED)
+   g.text(45,696,("练习模拟    ·    不写入存档" if demo else "到站结算")+"    /    铁路币 %+d    零件 %+d    全员健康 %+d"%[d.payout[1],d.payout[4],d.payout[5]],21,g.ICE)
+  if f.damage.damaged() and not demo:g.text(45,751,"车厢受损    /    恢复行车后进入抢修，或预览尾厢脱钩",19,g.RED)
   if d.boss and d.payout and d.payout[1]>0:
-   g.text(521,581,("演练预览    /    " if demo else ("已持有    /    " if kit.relics&d.boss else "交付后获得    /    "))+kit.RELICS[d.boss]+"   ·   "+kit.REWARDS[d.boss],19,g.GOLD)
-  if demo:g.text(46,746,kit.label(kit)+"    /    仅演练，不消耗研发点",18,g.GOLD)
+   g.text(521,581,("练习预览    /    " if demo else ("已持有    /    " if kit.relics&d.boss else "交付后获得    /    "))+kit.RELICS[d.boss]+"   ·   "+kit.REWARDS[d.boss],19,g.GOLD)
+  if demo:g.text(46,746,kit.label(kit)+"    /    仅练习，不消耗研发点",18,g.GOLD)
   g.pad(1053,580,339,62,"再练一次    R" if demo else "继续驾驶    空格","go",true)
   g.pad(1053,673,339,49,back if demo else "放弃本段    Esc","edit")
   return
  var msg="打掉牵引机即可击退    ·    炮塔受损减慢齐射    ·    断电后伤害翻倍"
  if d.status_ticks:msg=d.status
- if danger:msg="拦截已开启" if d.guard else ("现在按 K 拦截" if not d.recharge and d.incoming<=20 else "敌炮锁定    /    改变速度 %.1f m/s 可规避"%kit.dodge())
- if not g.live:msg="已暂停    /    空格继续    ·    可预选目标与挡位" if d.age else "空格开战    /    J 射击牵引机    ·    敌炮倒计时低于 1 秒按 K    ·    仍需控制车速"
+ if danger:msg="拦截已开启" if d.guard else ("立即拦截" if not d.recharge and d.incoming<=20 else "敌炮锁定    /    改变速度 %.1f m/s 可规避"%kit.dodge())
+ if not g.live:msg="已暂停    /    恢复行车    ·    可预选目标与挡位" if d.age else "开战后瞄准牵引机开火，敌炮倒计时低于 1 秒时拦截"
  if d.boss:
   msg=d.status if d.status_ticks else d.objective()
   if danger:msg=d.advice()
   if not g.live:
-   msg="已暂停    /    空格继续    ·    "+msg if d.age else "空格开战    /    J 破盾，Q 选目标    ·    "+("首发前 0.4 秒按 K 连挡两炮" if d.boss==1 else "电弧前按 2 滑行至少 0.6 秒")
+   msg="已暂停    /    恢复行车    ·    "+msg if d.age else "开战后切换目标，开火破盾    ·    "+("首发前 0.4 秒拦截，连挡两炮" if d.boss==1 else "电弧前切至滑行至少 0.6 秒")
  var immune=d.boss>0 and d.target==0 and d.hp[2]>0
  var ready=not immune and not d.locked and not d.reload_ticks and s.remaining()>=kit.ENERGY[kit.gun]
+ var step_hint=g.Practice.cue(g)
+ if step_hint:msg=step_hint[1]
  yard.console.frame(g,msg,RED if danger and not (d.coast==12 if arc else d.guard>0) else g.GOLD)
  yard.console.combat(g,d,ready,immune,danger,arc)
  yard.console.controls(g,f,d)

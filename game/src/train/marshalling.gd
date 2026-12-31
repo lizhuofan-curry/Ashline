@@ -403,7 +403,7 @@ func yard(g):
   var x=46+j*274
   g.pad(x,737,124,40,"存入 0%d"%(j+1),"save"+str(j))
   g.pad(x+131,737,109,40,"读取 0%d"%(j+1),"load"+str(j))
- g.text(887,753,"回车进入驾驶台",17,g.PALE)
+ g.text(887,753,"装车后进入驾驶台" if g.mobile or g.pad_active else "回车进入驾驶台",17,g.PALE)
  g.pad(1090,709,300,66,"确认装车    ▶" if g.atlas.enabled else "装车试跑    ▶","test",not f.blocked())
 func drive(g):
  var s=g.s
@@ -443,7 +443,7 @@ func drive(g):
  g.text(435,89,"已通过落石区" if f.passed else "前方 %d m 落石    /    "%ceili(Fleet.ROCK[m]-s.x)+("装甲防护" if f.shield else "限速 %.0f m/s"%Fleet.SAFE[m]),20,g.ICE if f.shield or f.passed else g.GOLD)
  g.text(1046,47,"风暴抵达",16,g.PALE)
  g.text(1044,89,"%.1f s"%f.time_left(),32,g.GOLD)
- g.pad(1234,39,162,46,"退出演练" if g.saved_yard!=null else "回编组场","edit")
+ g.pad(1234,39,162,46,"退出练习" if g.saved_yard!=null else "回编组场","edit")
  if g.atlas.enabled:
   var navi=g.atlas.n
   var job=navi.trip
@@ -463,23 +463,24 @@ func drive(g):
  var coast=f.stopping()
  var risk=f.ratio>1
  var d=f.left()
- var msg="空格发车    /    按 1–4 或拖动挡杆换挡" if not g.live else "白点为列车，三角标为常用制动停车点，青色为目标区"
- if g.live and d<=coast+35:msg="准备制动    /    三角标进入青色区后按 3"
- if g.live and d+3<=coast:msg="按 3 常用制动    /    预计可停入目标区"
+ var msg=("先选挡位，再发车    /    在青色区域内停稳" if g.mobile or g.pad_active else "空格发车    /    按 1–4 或拖动挡杆换挡") if not g.live else "白点为列车，三角标为常用制动停车点，青色为目标区"
+ if g.live and d<=coast+35:msg="准备制动    /    三角标进入青色区后切至常用制动"
+ if g.live and d+3<=coast:msg="切至常用制动    /    预计可停入目标区"
  if g.live and f.notch==2:
   msg="常用制动中    /    预计距进站线还有 %.1f 米停稳"%maxf(d-coast,0) if d>coast else "常用制动中    /    预计停在区内 %.1f 米处"%(coast-d)
- if g.live and d+24<coast:msg="预计越过停车线，按 4 紧急制动"
+ if g.live and d+24<coast:msg="预计越过停车线，立即紧急制动"
  if g.live and f.notch==3:msg="紧急制动中    /    留意车速和车钩负荷"
- if g.live and s.v<.05 and d>0:msg="尚未进站，按 1 重新牵引"
+ if g.live and s.v<.05 and d>0:msg="尚未进站，重新牵引"
  if g.live and s.remaining()<=0 and d>0 and coast<d:msg="电量耗尽，保持滑行，注意停车距离"
  if g.live and d<0 and d+24>=coast:msg="停车区剩余 %.1f m    /    速度降至零后交付"%[24+d]
- if g.live and f.notch<2 and not f.shield and not f.passed and s.v>Fleet.SAFE[m]-.8:msg="落石限速 %.0f m/s    /    按 2 滑行或 3 制动"%Fleet.SAFE[m]
- if risk:msg="%d 号车钩超载    /    按 2 滑行卸力"%[f.joint+1]
+ if g.live and f.notch<2 and not f.shield and not f.passed and s.v>Fleet.SAFE[m]-.8:msg="落石限速 %.0f m/s    /    切至滑行或常用制动"%Fleet.SAFE[m]
+ if risk:msg="%d 号车钩超载    /    切至滑行卸力"%[f.joint+1]
  if not saved:msg="保存失败，成绩暂时仅在内存中"
  if g.atlas.enabled and not f.reason and f.damage.damaged() and not risk and d>coast+35:
-  if not g.live and g.saved_yard!=null:msg="演练    /    尾厢起火    ·    U 调度    ·    C 抢修    ·    X 预览脱钩    ·    R 重练    ·    Esc 退出"
-  elif f.damage.alert_ticks:msg=f.damage.alert+"    /    C 抢修"
-  else:msg="故障 %d 处    /    明火 %d 处    ·    最高温度 %.0f°C    ·    C 抢修"%[f.damage.state.size()-f.damage.state.count(0),f.damage.state.count(2),f.damage.temp.max()]
+  if f.damage.alert_ticks:msg=f.damage.alert+"    /    进入抢修"
+  else:msg="故障 %d 处    /    明火 %d 处    ·    最高温度 %.0f°C    ·    进入抢修"%[f.damage.state.size()-f.damage.state.count(0),f.damage.state.count(2),f.damage.temp.max()]
+ var step_hint=g.Practice.cue(g)
+ if step_hint:msg=step_hint[1]
  console.frame(g,msg,g.RED if risk or coast>d+24 else g.GOLD)
  console.controls(g,f)
  if not f.reason:return
@@ -492,7 +493,7 @@ func drive(g):
  g.mid(720,375,"停车偏差 %+.1f m    ·    本次 %d 分    ·    本线最佳 %d 分"%[-d-12,f.score,personal] if f.success else "本次未交付    /    重新编组或再试一次",21,g.GOLD)
  g.mid(720,429,hint if hint else (f.code() if saved else "记录未写入磁盘"),19,g.PALE)
  g.pad(308,488,252,59,"复制编组码","copy")
- g.pad(595,488,252,59,"退出演练" if g.saved_yard!=null else "回编组场","edit")
+ g.pad(595,488,252,59,"退出练习" if g.saved_yard!=null else "回编组场","edit")
  g.pad(882,488,252,59,"再试一次   R","restart",true)
 
 func consist(g,scale,travel):

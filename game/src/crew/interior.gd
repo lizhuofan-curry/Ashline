@@ -259,9 +259,7 @@ func worker(g,x,y,z,id,face,action,time,player=false):
    g.box(pt.x,pt.y,rad,rad,Color(AMBER if fixing else BEAM,1.-u*.85))
  g.draw_set_transform(Vector2.ZERO)
 func switch(g,x,y,width,height,label,id,lit=false):
- if g.mobile:
-  for key in ["R","H","T","空格","E","F","C","U","X"]:
-   label=label.trim_prefix(key+"  ").trim_suffix("  "+key).strip_edges()
+ label=g.control_label(label)
  var hit=Rect2(x,y,width,height)
  g.hits.append([hit,id,g.panel])
  var hover=hit.has_point(g.get_local_mouse_position())

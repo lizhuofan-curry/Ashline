@@ -2,6 +2,7 @@ extends RefCounted
 var focus=0
 var light=0
 var exporting=false
+var hidden=false
 var message=""
 var folder="user://photos"
 var path=""
@@ -9,20 +10,39 @@ var zoom=1.0
 var origin=Vector2.ZERO
 
 func open(g):
+ hidden=false
  focus=0
  light=0
  message=""
  g.show_panel("photo")
+func act(g,id):
+ if exporting:return
+ if id=="photo_clean":
+  hidden=not hidden
+  g.queue_redraw()
+  return
+ if id.begins_with("frame_"):
+  key(g,KEY_0+int(id.right(1)))
+  return
+ var buttons={"photo_back":KEY_ESCAPE,"light_prev":KEY_LEFT,"light_next":KEY_RIGHT,"save_png":KEY_P,"open_photos":KEY_O}
+ if buttons.has(id):key(g,buttons[id])
+
 func key(g,k):
  if exporting:return
+ if hidden:
+  hidden=false
+  g.queue_redraw()
+  return
  match k:
   KEY_ESCAPE,KEY_V:g.dismiss()
   KEY_LEFT,KEY_RIGHT:light=posmod(light+(1 if k==KEY_RIGHT else -1),g.world.FILTERS.size())
   KEY_0,KEY_1,KEY_2,KEY_3,KEY_4:
    focus=k-KEY_0
    if focus==1 and g.s.lost:focus=0
-  KEY_P:save(g)
+  KEY_P:
+   if not g.mobile:save(g)
   KEY_O:
+   if g.mobile:return
    var target=ProjectSettings.globalize_path(folder)
    if DirAccess.make_dir_recursive_absolute(target)!=OK or OS.shell_open(target)!=OK:
     message="无法打开照片目录"
@@ -38,13 +58,33 @@ func transform(g,offset=Vector2.ZERO,angle=0.0):
  g.draw_set_transform(origin+offset*zoom,angle,Vector2.ONE*zoom)
 func overlay(g):
  if exporting:return
- g.box(0,0,1440,55,Color(g.INK,.89))
- g.box(0,756,1440,54,Color(g.INK,.89))
- g.text(42,36,"行车摄影   /   "+g.s.route[0],22,g.GOLD)
- g.mid(720,36,"◀    "+g.world.LABELS[light]+"    ▶",20,g.ICE)
- g.text(1177,35,"快门锁定    %.1f ×"%zoom,18,g.PALE)
- g.text(42,790,"0 全景     1 – 4 车厢特写     ← → 光照     P 保存     O 打开目录     V / Esc 返回",19)
- if message:g.text(841,790,message,17,g.GOLD)
+ var ui=g.deck
+ if hidden:
+  g.hits.append([Rect2(0,0,1440,810),"photo_clean",g.panel])
+  return
+ g.box(0,0,1440,121,Color(g.INK,.9))
+ g.box(0,660,1440,150,Color(g.INK,.93))
+ g.text(64,61,"行车摄影   /   "+g.s.route[0],22,g.GOLD)
+ g.text(64,96,"计时暂停    ·    %.1f ×"%zoom,19,g.PALE)
+ ui.button(g,484,22,98,78,"←","light_prev",false,"",27)
+ g.mid(720,72,g.world.LABELS[light],26,g.ICE)
+ ui.button(g,858,22,98,78,"→","light_next",false,"",27)
+ ui.button(g,1172,22,201,78,"返回","photo_back",false,"back",24)
+ for i in range(5):
+  var x=65+175*i
+  if i==1 and g.s.lost:
+   g.mid(x+78,734,"已脱离",21,g.PALE)
+   continue
+  var label="全景" if not i else g.Sim.CAR[g.s.order[i-1]]
+  if i and g.on_run and g.s.order[i-1]==0:label="生活舱"
+  ui.button(g,x,684,158,82,label,"frame_"+str(i),i==focus,"",23)
+ ui.button(g,958,684,415 if g.mobile else 185,82,"纯净取景","photo_clean",false,"",23)
+ if not g.mobile:
+  ui.button(g,1161,684,212,82,"保存照片","save_png",true,"",23)
+  ui.button(g,313,24,145,74,"相册","open_photos",false,"",21)
+ var hint="纯净取景后用系统截图保存，轻触画面恢复工具" if g.mobile else "0 全景    1–4 车厢    ← → 光照    P 保存    O 相册    V 返回"
+ if g.pad_active:hint="方向键选择    A 确认    B 返回"
+ g.mid(720,798,message if message else hint,19,g.GOLD if message else g.PALE)
 func save(g):
  if DisplayServer.get_name()=="headless":return
  exporting=true
@@ -59,6 +99,6 @@ func save(g):
   var stamp=Time.get_datetime_string_from_system().replace(":","-")
   path=target.path_join("Ashline-%s-%s.png"%[stamp,Time.get_ticks_usec()])
   err=image.save_png(path)
- message="已保存到 photos   ·   O 查看" if err==OK else "保存失败，请检查磁盘空间和权限"
+ message="已保存到相册" if err==OK else "保存失败，请检查磁盘空间和权限"
  exporting=false
  g.queue_redraw()

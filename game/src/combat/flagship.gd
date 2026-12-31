@@ -26,7 +26,7 @@ func damage_for(i):
  return kit.firepower(i)*(2 if stage==3 and i==0 else 1)
 func fire(g):
  if target==0 and hp[2]:
-  say("核心有护盾    /    Q 切换到护盾机")
+  say("核心有护盾    /    切换目标至护盾机")
   return
  super.fire(g)
 func module_down(i):
@@ -52,7 +52,7 @@ func impact(g,f):
  pulses+=1
  if coast==12:
   evaded+=1
-  say("电弧已泄放    /    按 1 恢复牵引，留意限速与站台距离")
+  say("电弧已泄放    /    恢复牵引，留意限速与站台距离")
   g.sound(1)
  else:
   var loss=minf(1.5,f.train.remaining())
@@ -75,12 +75,12 @@ func next_attack(f):
  schedule(mode,interval+(0 if hp[1] else 42)-(20 if stage==3 else 0))
 func advice():
  if attack=="电弧":
-  return "已隔离    /    保持滑行至电弧消散" if coast==12 else "电弧穿透拦截    /    按 2 连续滑行 0.6 秒    ·    %d%%"%roundi(coast*100/12.0)
+  return "已隔离    /    保持滑行至电弧消散" if coast==12 else "电弧穿透拦截    /    连续滑行 0.6 秒    ·    %d%%"%roundi(coast*100/12.0)
  if guard:return "拦截生效    /    剩余 %.2f 秒"%(guard*.05)
  if attack=="双发" and not recharge:
-  return "现在按 K    /    连挡两发" if incoming<kit.duration()-13 else "双发间隔 0.65 秒    /    等到最后 %.2f 秒按 K"%((kit.duration()-14)*.05)
+  return "立即拦截    /    连挡两发" if incoming<kit.duration()-13 else "双发间隔 0.65 秒    /    等到最后 %.2f 秒拦截"%((kit.duration()-14)*.05)
  if recharge:return "拦截复位中    /    变速 %.1f m/s 规避"%kit.dodge()
- return "现在按 K 拦截"
+ return "立即拦截"
 func objective():
  if stage==1:return "先打护盾机    /    核心暂时无敌"
  if stage==2:return "击毁核心    /    打掉副武器可停止特殊攻击"

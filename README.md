@@ -5,11 +5,13 @@
 <p align="center"><img src="docs/ride.gif" width="100%" alt="灰烬桥游戏实录：雪山列车在行驶中炼钢，工程师进入蓄电厢灭火并焊修"></p>
 
 <p align="center">
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.22.2/Ashline-0.22.2-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.22.2/Ashline-0.22.2-macOS.zip"><b>🍎 macOS</b></a>　│　
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.22.3/Ashline-0.22.3-Android.apk"><b>📱 Android APK</b></a>
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.23.0/Ashline-0.23.0-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.23.0/Ashline-0.23.0-macOS.zip"><b>🍎 macOS</b></a>　│　
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.23.0/Ashline-0.23.0-Android.apk"><b>📱 Android APK</b></a>
 </p>
-<p align="center">单人离线 · 简体中文 · Godot 4.8　/　移动端体验优化至 v0.22.3　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.22.3">v0.22.3 Android 与 UI 更新</a></p>
+<p align="center">单人离线 · 简体中文 · Godot 4.8　/　电脑与手机同版　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.23.0">v0.23.0 下载与更新说明</a></p>
+
+> Windows 请完整解压，保留同一目录下的 `Ashline.exe` 和 `Ashline.pck`。macOS 提供 Apple Silicon 与 Intel 通用包，采用本地临时签名，未经 Apple 公证。Android 提供 ARM64 和 ARMv7 调试签名 APK。三端使用同一份游戏代码，存档各自保存在本机。
 
 ## <img src="docs/icons/bolt.svg" width="28" alt=""> 刚好够电。前提是你舍得关炉。
 
@@ -23,19 +25,28 @@
 
 <table>
 <tr><td width="50%"><img src="docs/screens/radio.png" alt="沿线电台收到两封急电"></td><td width="50%"><img src="docs/screens/repair.png" alt="蓄电厢着火，乘员正在进行抢修"></td></tr>
-<tr><td><strong>接听急电</strong><br>普通单局交货成功后，选一封急电。去扑救尾厢，或者拦截正在追击货运队的黑旗列车。</td><td><strong>走进车厢</strong><br>把机械师派到火场，先灭火，再修理。两场演练都能反复练习，不消耗远征存档里的物资。</td></tr>
+<tr><td><strong>接听急电</strong><br>普通单局交货成功后，选一封急电。去扑救尾厢，或者拦截正在追击货运队的黑旗列车。</td><td><strong>走进车厢</strong><br>把机械师派到火场，先灭火，再修理。两项任务都能反复练习，不消耗远征存档里的物资。</td></tr>
 <tr><td><img src="docs/screens/title.png" alt="像素字标和四块铁路站牌"></td><td><img src="docs/screens/phone_tutorial.png" alt="横屏试驾，点火开关与计时暂停提示"></td></tr>
 <tr><td><strong>挑一条长线</strong><br>「更多玩法」里可以自己编组、接三站联运，或带着乘员踏上六段生存远征。</td><td><strong>横屏操作</strong><br>直接点车厢开关设备，双指缩放车内或地图。底部仪表显示车速、货量、里程和电量。</td></tr>
 </table>
 
-> 首图为两段游戏录屏的横向取景。下方为完整运行截图，手机界面来自 Mac 上的 Godot 触控模拟。点击图片可看大图。
+### 灭火、抢修，还是先击退追兵？
+
+<table>
+<tr><td width="50%"><img src="docs/screens/touch_crew.png" alt="选择机械师沈桐去尾厢灭火"></td><td><img src="docs/screens/touch_fight.png" alt="黑旗追击，瞄准对方牵引机"></td></tr>
+<tr><td><strong>车厢救援</strong><br>打开乘员调度，选沈桐，再选起火车厢。恢复行车后，乘员才会赶去灭火。留一件零件给后续抢修。</td><td><strong>黑旗追击</strong><br>先开战，向牵引机开火。看准敌方齐射倒计时，最后一秒再拦截。</td></tr>
+<tr><td><img src="docs/screens/touch_short.png" alt="未送达时给出钢板缺口与下一次操作"></td><td><img src="docs/screens/achievements.png" alt="本机成就手册，展示六枚铁路勋章"></td></tr>
+<tr><td><strong>差了几块？</strong><br>结算页会显示失败原因和下一次该改的操作。点「再跑一次」保留本局编组与路况。</td><td><strong>想挑战满分？</strong><br>在「更多玩法 → 成就手册」查看六个目标。试驾不计分，成就记录保存在本机。</td></tr>
+</table>
+
+> 顶部动图为早期版本实录。其余画面来自 v0.23.0 的 Godot 运行截图，其中手机界面为 Mac 上的触控模拟。
 
 ## <img src="docs/icons/fire.svg" width="28" alt=""> 这趟能赢朋友几秒？
 
 <img src="docs/inertia.png" align="right" width="154" alt="全靠惯性，橘猫工程师表情包">
 
-1. 独立驾驶跑完一局，在结算页点「分享挑战码」。
-2. 发给朋友。对方复制后进入「开始驾驶 → 工具 → 离线挑战码」，读取剪贴板。
+1. 独立驾驶跑完一局，点「复制行车记录」带上成绩和轨迹。也可以点「分享挑战码」只发短码。
+2. 朋友复制整段记录或挑战码后，进入「开始驾驶 → 工具 → 离线挑战码」，读取剪贴板。
 3. 线路上金色的点就是你的历史轨迹。看谁先把货送到。
 
 结算前分享的码只有开局条件。轨迹竞速支持离线游玩，当前没有实时联机。
@@ -48,29 +59,36 @@
 
 下载试玩包无需安装引擎。开发时用 **Godot 4.8** 导入根目录的 `game/project.godot`，等资源导入完成后按 F5。工程采用 GDScript 和 GL Compatibility 渲染器。
 
-| 操作 | 电脑 | 安卓 |
-| --- | --- | --- |
-| 发车、暂停 | 空格 | 右下角开关 |
-| 牵引、熔炉、水泵 | 1、2、3 或点车厢 | 点车厢或拨片 |
-| 地图、车内缩放 | 滚轮 | 双指捏合 |
-| 返回 | Esc / 手柄 B | 系统返回键 |
-| 主菜单导航 | 方向键 / 手柄十字键 | 触控点按 |
-| 减少动态效果 | 工具 → 系统设置 | 工具 → 系统设置 |
+| 操作 | 键鼠 | 手柄 | Android 触屏 |
+| --- | --- | --- | --- |
+| 试驾 | 空格发车，2 开关熔炉 | 按 A 跟随焦点 | 点亮起的车厢或开关 |
+| 独立驾驶 | 空格发车或暂停 | Start | 右下角开关 |
+| 牵引、熔炉、水泵 | 1、2、3 或拖动开关 | X、Y、RB | 点车厢或开关 |
+| 驾驶工具 | 点击右上角工具 | LB | 右上角工具 |
+| 选择与确认 | 方向键、回车，面板可用 Tab | 十字键、A | 松手确认，滑开取消 |
+| 返回 | Esc | B | 系统返回键 |
+| 乘员调度 | Tab 切换乘员，数字选车厢 | 十字键选人和车厢，A 确认 | 先选乘员，再选车厢 |
+| 追击战 | Q 换目标、J 开火、K 拦截 | Y 换目标、X 开火、RB 拦截 | 画面下方的战斗按钮 |
+
+「系统设置」可减少动态效果。「工具 → 行车摄影」可切换光照和车厢特写。电脑上按 P 保存 PNG，手机上点「纯净取景」再用系统截图，轻触画面恢复按钮。
+
+![行车摄影中的深夜熔炉特写](docs/screens/touch_photo.png)
 
 <details>
-<summary>运行新手体验与触控回归</summary>
+<summary>从源码验证三个平台的体验</summary>
 
-在已导入的项目根目录执行，确保 Godot 可执行文件在 PATH 中。
+用 Godot 4.8 打开 `game/project.godot`。在仓库根目录可以运行以下命令。测试使用临时存档，脚本会打印日志目录。
 
 ```sh
-export ASHLINE_TEST_DIR="$(mktemp -d)"
-godot --headless --path . --script res://tests/experience.gd
-godot --headless --path . --script res://tests/phone.gd
+# macOS 或 Linux，可通过 GODOT 环境变量指定可执行文件
+tools/test.sh experience phone parity
+tools/test.sh
+
+# 单独运行跨端测试
+godot --headless --path game --script res://tests/parity.gd
 ```
 
-[物理模拟](game/src/train/sim.gd) · [试驾与仪表](game/src/ui/deck.gd) · [像素字标](game/src/ui/nameplate.gd) · [触控转接](game/src/ui/phone.gd) · [测试脚本](game/tests)
-
-移动端体验重构记录见 [`docs/mobile-ux-v0.22.3.md`](docs/mobile-ux-v0.22.3.md)。
+[版本说明与构建步骤](docs/v0.23.0.md) · [物理模拟](game/src/train/sim.gd) · [驾驶提示](game/src/ui/driving.gd) · [练习引导](game/src/ui/practice.gd) · [手柄焦点](game/src/ui/navigation.gd) · [触控转接](game/src/ui/phone.gd) · [回归测试](game/tests)
 
 </details>
 
@@ -80,4 +98,4 @@ godot --headless --path . --script res://tests/phone.gd
 
 第三方组件各自沿用原许可，包括 [Godot Engine](https://godotengine.org/license/) 和 [Noto Sans SC 字体](game/android_only/OFL.txt)。部分场景、列车图集和橘猫表情包使用生成式图像工具制作。表情包为发布配图。README 的六枚像素图标取自游戏的 [像素图案](game/src/ui/pixel.gd)。
 
-本轮 UI 改动包含手柄菜单焦点、减少动态效果开关和 5% 安全区内的关键 HUD 文本。成就图标位于 [game/art/achievements](game/art/achievements)。
+成就图标位于 [game/art/achievements](game/art/achievements)，详见 [本机成就与 Steam 接口](docs/steam-achievements.md)。

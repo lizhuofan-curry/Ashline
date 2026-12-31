@@ -11,14 +11,12 @@
 | `storm_runner` | `ASHLINE_STORM_RUNNER` | 完成一段灾难调度 |
 | `share_run` | `ASHLINE_SHARE_RUN` | 复制一条行车记录 |
 
-Steamworks 接入时只需要在成就记录层增加一个 provider，将 `unlock(id)` 映射为 Steam UserStats 的 `SetAchievement`、`StoreStats` 调用。游戏逻辑和离线存档格式保持不变。
+## 运行边界
 
-上线前需要在 Steamworks 后台创建同名 API 名称，并分别配置中英文显示名、说明和图标。
+如果运行时提供兼容的 `Steam` 单例，适配层会尝试调用 `setAchievement`、`storeStats` 和 `setRichPresence`。本次发布使用标准 Godot 模板，没有捆绑 Steam 插件或 App ID。尚未验证 Steam 客户端同步、后台配置、离线补发及 Overlay 展示。以上 ID 是项目内约定。
 
-## 图标资源
+## 图标与分享
 
-已生成 256×256 PNG 图标，彩色版本位于 `art/achievements/unlocked/`，灰度版本位于 `art/achievements/locked/`。图标素材采用统一的深蓝、黄铜、冰青像素风格，上传 Steamworks 时按每个 API Name 配置 Achieved Icon 和 Unachieved Icon。
+游戏内的成就手册通过 `gallery_icon()` 从两张 3 × 2 图集中读取对应区域。原始素材目录中的 `locked/clean_run.png`、`unlocked/clean_run.png` 包含整张图集。若要发布到 Steamworks，需要另行检查并导出对应的独立图标。
 
-## 结果分享
-
-结算页的“复制行车记录”会生成一段不超过 Steam Rich Presence 单值长度的摘要。检测到 Steamworks singleton 时，适配层还会写入 `ashline_result` Rich Presence key，便于 Overlay 或好友列表显示当前结果。未连接 Steam 时仍保留剪贴板分享。
+结算时展示本局解锁提示。复制行车记录时，剪贴板包含成绩、简短复盘及完整离线挑战码，Steam 适配层只接收第一行作为状态摘要。读取记录时会验证末行的挑战码，并重放指令生成轨迹。

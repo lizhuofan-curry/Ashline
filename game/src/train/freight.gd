@@ -178,7 +178,7 @@ func draft():
  for c in damage.removed+cars:result+=str(c[0])+str(c[1])
  return result
 func blocked():
- if 4 in damage.state:return "车厢缺失，请移除或回路网按 P 补购"
+ if 4 in damage.state:return "车厢缺失，请移除或回路网检修补购"
  var nominal=cars.filter(func(c):return c[0]==0).size()*40
  if nominal<TARGET[map]:return "货物不足，还需 %d 吨"%[TARGET[map]-nominal]
  if axle>AXLE[map]:return "轴重超限，卸下重件或换轻型机车"

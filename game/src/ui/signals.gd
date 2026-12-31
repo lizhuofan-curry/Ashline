@@ -51,7 +51,7 @@ static func stud(g,x,y):
 static func hit(g,x,y,w,h,id):
  var rect=Rect2(x,y,w,h)
  g.hits.append([rect,id,g.panel])
- return not g.mobile and rect.has_point(g.get_local_mouse_position())
+ return not g.mobile and not g.pad_active and not g.nav.keyboard and rect.has_point(g.get_local_mouse_position())
 static func key(g,x,y,name):
  var width=maxf(30,g.font.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+14)
  cut(g,x-width*.5,y-13,width,26,Color("101d28"),4,Color("83959c"))

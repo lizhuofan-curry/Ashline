@@ -121,7 +121,7 @@ func tick(g):
   if walking or p.task not in [REST,AID]:
    if hot and p.smoke<SMOKE_LIMIT:
     p.smoke=minf(SMOKE_LIMIT,p.smoke+DT)
-    if p.smoke>=SMOKE_LIMIT:say(f,name+" 吸入浓烟，作业减速 20%，可按 H 包扎")
+    if p.smoke>=SMOKE_LIMIT:say(f,name+" 吸入浓烟，作业减速 20%，可在调度台包扎")
    var dose=maxf(0,d.temp[i]-60)*.035+(2. if hot else 0.)
    p.hp=maxf(1,p.hp-DT*dose)
    if p.task not in [REST,AID] and (p.hp<=12 or p.tired>=100):

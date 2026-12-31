@@ -115,13 +115,15 @@ static func meters(g,f,d):
  bar(g,1064,661,316.0,s.remaining()/f.capacity,JADE)
 static func bank(g,x,w,id,key,caption,note,c,fill):
  var rect=Rect2(x,574,w,116)
- var over=rect.has_point(g.get_local_mouse_position())
+ var over=g.mouse_focus and not g.mobile and rect.has_point(g.get_local_mouse_position())
  g.hits.append([rect,id,g.panel])
  g.box(x,574,w,116,DARK)
  g.box(x+4,578,w-8,100,Color("304755") if over else Color("203541"))
  g.box(x+4,578,w-8,2,STEEL)
  g.box(x+13,591,33,33,DARK)
- g.mid(x+29,614,key,18,c)
+ if g.pad_active:g.mid(x+29,614,{"cycle":"Y","fire":"X","guard":"RB"}[id],17,c)
+ elif g.mobile:g.deck.icon(g,x+29,607,{"cycle":"junction","fire":"fire","guard":"stop"}[id],c)
+ else:g.mid(x+29,614,key,18,c)
  g.text(x+56,615,caption,19,c)
  g.text(x+15,647,note,15,TYPE)
  bar(g,x+15,662,w-30.0,fill,c,16)
@@ -130,8 +132,8 @@ static func combat(g,d,ready,immune,danger,arc):
  var target=d.module(d.target) if d.boss else d.MODULES[d.target]
  var note=["击破牵引机获胜","降低齐射频率","断电后伤害翻倍"][d.target]
  if d.boss:note=["核心受保护" if immune else "击破核心获胜","阻止后续特殊攻击","摧毁后暴露核心"][d.target]
- if d.boss==2 and d.pulses and not danger and g.freight.f.notch==1:note="按 1 恢复牵引"
- bank(g,248,240,"cycle","Q",target,note,JADE,float(d.hp[d.target])/d.hull[d.target])
+ if d.boss==2 and d.pulses and not danger and g.freight.f.notch==1:note="恢复牵引"
+ bank(g,248,240,"cycle","Q","换目标 · "+target if g.mobile or g.pad_active else target,note,JADE,float(d.hp[d.target])/d.hull[d.target])
  var label="核心受保护" if immune else ("散热中" if d.locked else ("装填 %.2f s"%(d.reload_ticks*.05) if d.reload_ticks else ("开火" if ready else "电量不足")))
  var loaded=1.0-float(d.reload_ticks)/kit.LOAD[kit.gun]
  bank(g,496,264,"fire","J",label,kit.GUNS[kit.gun]+"   ·   "+kit.TYPES[kit.body],BRASS if ready else STEEL,loaded if not d.locked else 0.0)
@@ -140,7 +142,7 @@ static func combat(g,d,ready,immune,danger,arc):
  var armed=danger and not pulse and not d.recharge and (d.attack!="双发" or d.incoming<kit.duration()-13)
  var title="电弧穿透" if pulse else ("拦截中" if block else ("复位 %.1f s"%(d.recharge*.05) if d.recharge else "拦截"))
  var progress=d.coast/12.0 if pulse else (float(d.guard)/kit.duration() if block else 1.0-float(d.recharge)/kit.recharge())
- bank(g,768,260,"guard","K",title,"按 2 滑行 0.60 秒" if pulse else "防御 %.2f s    复位 %.1f s"%[kit.duration()*.05,kit.recharge()*.05],HOT if pulse else (JADE if armed or block else STEEL),progress)
+ bank(g,768,260,"guard","K",title,"切至滑行 0.60 秒" if pulse else "防御 %.2f s    复位 %.1f s"%[kit.duration()*.05,kit.recharge()*.05],HOT if pulse else (JADE if armed or block else STEEL),progress)
  # Each remaining segment is one hit the train can sustain before defeat.
  g.box(22,521,183,32,PANEL)
  g.text(38,544,"防线",16,STEEL)
@@ -159,8 +161,8 @@ func controls(g,f,d=null):
   var c=[JADE,TYPE,BRASS,HOT][i]
   var active=f.notch==i
   g.hits.append([key,"gear"+str(i),g.panel])
-  if active or key.has_point(g.get_local_mouse_position()):g.box(x+4,703,STEP-8,46,Color(c,.16 if active else .07))
-  g.mid(x+STEP/2,733,"%d    %s"%[i+1,f.NOTCH[i]],19,c if active or i==3 else STEEL)
+  if active or (not g.mobile and g.mouse_focus) and key.has_point(g.get_local_mouse_position()):g.box(x+4,703,STEP-8,46,Color(c,.16 if active else .07))
+  g.mid(x+STEP/2,733,f.NOTCH[i] if g.mobile or g.pad_active else "%d    %s"%[i+1,f.NOTCH[i]],22,c if active or i==3 else STEEL)
   g.box(x+STEP/2-6,756,12,26,RIM)
   g.box(x+STEP/2-3,758,6,22,Color.BLACK)
  var hx=248+STEP*(.5+(handle if g.motion or dragging else f.notch))
@@ -173,7 +175,7 @@ func controls(g,f,d=null):
  var rect=Rect2(1045,699,352,98)
  g.hits.append([rect,"go",g.panel])
  g.box(1045,699,352,98,DARK)
- g.box(1050,704,342,86,Color("344856") if rect.has_point(g.get_local_mouse_position()) else Color("243947"))
+ g.box(1050,704,342,86,Color("344856") if not g.mobile and g.mouse_focus and rect.has_point(g.get_local_mouse_position()) else Color("243947"))
  g.box(1050,704,342,3,RIM)
  var c=BRASS if not g.live else JADE
  var p=Vector2(1102,747)
@@ -183,5 +185,4 @@ func controls(g,f,d=null):
   for dx in [-9,4]:g.box(p.x+dx,p.y-10,5,20,c)
  else:g.draw_colored_polygon(PackedVector2Array([p+Vector2(-7,-12),p+Vector2(12,0),p+Vector2(-7,12)]),c)
  g.text(1152,755,"暂停" if g.live else (("开战" if not d.age else "继续") if d!=null else ("发车" if not f.train.t else "继续")),23,c)
- g.draw_rect(Rect2(1277,730,87,33),STEEL,false,1)
- g.mid(1320,753,"空 格",16,TYPE)
+ if g.pad_active or not g.mobile:g.deck.key(g,1320,747,"START" if g.pad_active else "空格")

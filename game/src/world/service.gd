@@ -64,7 +64,7 @@ static func release_view(g,ui):
    g.text(x,570,"→  "+v[1]%v[3],23,g.ICE)
   g.text(48,620,"解挂瞬间车速 %.1f m/s 不变    ·    %s    ·    补购共需 %d 零件"%[g.s.v,"保留装甲防护" if next.shield else "无装甲防护",n*3],18,g.PALE)
  g.line(47,650,1393,650,LINE,2)
- g.text(48,698,"尾部仍有乘员或派工，按 U 召回并等待撤离" if occupied else "到站后将失去这些车厢。后续使用须在车站补购。" if ok else "禁止解挂    /    须保留挂车和至少 %d 吨货物"%f.TARGET[f.map],20,g.GOLD if ok else g.RED)
+ g.text(48,698,"尾部仍有乘员或派工，从乘员调度召回并等待撤离" if occupied else "到站后将失去这些车厢。后续使用须在车站补购。" if ok else "禁止解挂    /    须保留挂车和至少 %d 吨货物"%f.TARGET[f.map],20,g.GOLD if ok else g.RED)
  g.text(48,745,"每段限一次    ·    重试本段可恢复出发编组",17,g.PALE)
  g.pad(806,694,244,61,"取消    Esc","back")
  if ok:g.pad(1071,694,320,61,"确认脱钩    回车","detach",true)

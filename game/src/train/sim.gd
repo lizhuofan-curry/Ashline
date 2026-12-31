@@ -222,7 +222,7 @@ func forces(preview=false):
  var ratio=minf(1,remaining(preview)*3600/(DT*kw)) if kw>0 else 1.0
  var rise=(ratio*((0.1+0.035*wear)*traction+0.32*heater+0.1*cooling)-(0.72+0.015*v+((5.8 if gear[2]==4 else 3.6)*ratio if cooling else 0))*(temp-air))/105
  if incident:rise+=incident.waste_heat()/105.0
- return [slope,kw*ratio,rise,(pull*ratio-roll-drag-hill-resist)/weight,pull*ratio,heater*ratio,drag,roll,hill,resist,mu]
+ return [slope,kw*ratio,rise,(pull*ratio-roll-drag-hill-resist)/weight,pull*ratio,heater*ratio,drag,roll,hill,resist,mu,cooling*ratio]
 func step():
  if reason!="":return
  var f=forces()

@@ -76,7 +76,7 @@ func service(g):
  elif d.state[i]==0:label="这节车厢无需修理"
  elif d.state[i]>=3:label="拆件后只能到站恢复"
  elif d.state[i]==1 and spares(g)<1:label="零件不足，可拆解其他完好设备"
- elif not g.live:label="先按空格恢复行车，再开始检修"
+ elif not g.live:label="先恢复行车，再开始检修"
  else:
   stop()
   fixing=i
@@ -145,7 +145,7 @@ func act(g,id):
   elif not disassemble:
    stop()
    disassemble=true
-   label="再按 F 确认停用。到站需 2 零件恢复"
+   label="再次选择停用以确认。到站需 2 零件恢复"
   elif f.damage.strip(f,i):
    stop()
    label=f.damage.alert
@@ -198,8 +198,8 @@ func render(g):
  g.manifest.view.switch(g,1154,38,239,54,"返回驾驶台    C","leave")
  g.manifest.view.layer(g)
  g.box(0,529,1440,27,Color("071018f0"))
- g.text(48,549,("双指缩放    /    %d%%" if g.mobile else "滚轮 或 + / −    缩放    ·    0 复位    /    %d%%")%roundi(100*g.manifest.view.target),16,g.PALE)
- g.text(1030,549,"点击下方车厢前往" if g.mobile else "A / D 移动    ·    点击下方车厢前往",16,g.PALE)
+ g.text(48,549,("视野    /    %d%%" if g.pad_active else "双指缩放    /    %d%%" if g.mobile else "滚轮 或 + / −    缩放    ·    0 复位    /    %d%%")%roundi(100*g.manifest.view.target),16,g.PALE)
+ g.text(1030,549,"选择下方车厢前往" if g.mobile or g.pad_active else "A / D 移动    ·    点击下方车厢前往",16,g.PALE)
  g.box(0,556,1440,254,g.INK)
  if emergency:
   var v=d.state[slot]
@@ -207,7 +207,7 @@ func render(g):
   g.text(46,606,action+"    /    %.0f°C"%d.temp[slot],23,g.RED if v else g.ICE)
   var info=d.EFFECT[k] if v in [1,2] else "点击下方车厢前往检修点"
   if v==2:info="火势会沿车厢蔓延    /    先灭火再修理"
-  if not g.live:info="点上方恢复行车，开始抢修" if g.mobile else "按空格恢复行车后可开始抢修"
+  if not g.live:info="点上方恢复行车，开始抢修" if g.mobile or g.pad_active else "按空格恢复行车后可开始抢修"
   if v==3:info="该设备已停用，需到站整备"
   g.text(46,648,label if label else info,18,g.PALE)
   g.text(650,610,"剩余 %.1f kWh   ·   漏电 %.0f kW"%[s.remaining(),d.leak],18,g.GOLD)
@@ -221,7 +221,7 @@ func render(g):
  else:
   g.text(47,611,TASKS[k],25,g.GOLD)
   g.text(47,651,label if label else NOTES[k],19,g.ICE)
-  g.text(605,624,"点击车厢前往    ·    每段限选一项" if g.mobile else "A / D 或 ← → 行走    ·    每段限选一项",18,g.PALE)
+  g.text(605,624,"选择车厢前往    ·    每段限选一项" if g.mobile or g.pad_active else "A / D 或 ← → 行走    ·    每段限选一项",18,g.PALE)
   g.manifest.view.switch(g,1120,584,273,62,"使用工具     E","operate",used<0 and absf(at-slot*SIZE)<=86 and k in [0,2,5])
  var w=1346.0/(f.cars.size()+1)
  for j in range(f.cars.size()+1):

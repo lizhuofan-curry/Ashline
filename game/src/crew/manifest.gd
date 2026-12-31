@@ -52,9 +52,9 @@ func cabin(g,x,width,i):
  var v=d.state[i]
  var c=g.RED if v==2 else (g.GOLD if v else g.freight.PAINT[k])
  var h=Rect2(x+3,145,width-6,269)
- var hover=h.has_point(g.get_local_mouse_position())
+ var hover=not g.mobile and g.mouse_focus and h.has_point(g.get_local_mouse_position())
  var center=x+width*.5
- var marked=w.team[w.selected].dest==i
+ var marked=w.team[w.selected].dest==i and w.team[w.selected].task!=w.REST
  g.hits.append([h,"car"+str(i),g.panel])
  g.box(x+4,146,width-8,46,Color("273d49") if hover else PLATE)
  g.box(x+4,146,width-8,3,g.GOLD if marked else EDGE)
@@ -73,14 +73,14 @@ func cabin(g,x,width,i):
  var label=["值守","抢修 · 1 件","灭火 → 抢修","到站恢复","已脱离"][v]
  if not v and not k and not w.sorted_cargo and not w.team.any(func(q):return q.task==w.SORT and q.dest!=i):label="分拣 · +1 件"
  g.box(x+4,375,width-8,39,BLACK if not hover else EDGE)
- g.mid(center,401,"%d    %s"%[i+1,label],17,g.GOLD if hover else c)
- if hover or marked:g.draw_rect(h,g.GOLD if hover else Color(g.GOLD,.6),false,2)
+ g.mid(center,401,label if g.mobile or g.pad_active else "%d    %s"%[i+1,label],19,g.GOLD if hover else c)
+ if hover or marked:g.draw_rect(h,g.GOLD if hover else Color(g.ICE,.6),false,2)
 func card(g,w,j,x,width):
  var p=w.team[j]
  var on=j==w.selected
  var n=g.atlas.n
  var f=g.freight.f
- var col=g.GOLD if on else EDGE
+ var col=g.ICE if on else EDGE
  var r=Rect2(x,491,width,152)
  g.hits.append([r,"crew"+str(j),g.panel])
  g.box(x,491,width,152,Color("243a45") if on or r.has_point(g.get_local_mouse_position()) else PLATE)
@@ -135,13 +135,15 @@ func render(g):
   g.box(x-25,208,50,26,BLACK)
   g.mid(x,227,n.NAMES[q.id],16,g.GOLD if i==w.selected else Color.WHITE)
  g.box(0,431,1440,379,g.INK)
- g.text(45,469,"先点选乘员，再点车厢派工" if g.mobile else "随车班组    /    Tab 切换乘员    ·    点击车厢或按编号派工",18,TAG)
- g.text(723,469,w.message if w.log_time>s.t else "值守时自动灭火抢修，火场高温会损伤健康。",18,g.GOLD)
+ var step_hint=g.Practice.cue(g)
+ if step_hint:g.text(45,469,step_hint[1],21,g.ICE)
+ else:g.text(45,469,"先选乘员，再选车厢派工" if g.mobile or g.pad_active else "随车班组    /    Tab 切换乘员    ·    点击车厢或按编号派工",18,TAG)
+ if not step_hint or w.log_time>s.t:g.text(723,469,w.message if w.log_time>s.t else "值守时自动灭火抢修，火场高温会损伤健康。",18,g.GOLD)
  var width=1368.0/w.team.size()
  for i in range(w.team.size()):card(g,w,i,44+i*width,width-16)
- g.text(45,688,"当前    /    "+n.NAMES[p.id]+"    ·    轮休每秒消除 3 疲劳    ·    包扎恢复 %d 健康"%[25 if n.a.hp[3]>0 else 15],18,TAG)
- g.text(968,688,"本段作业    /    检修 %d 次    分拣 %s"%[w.repairs,"已完成" if w.sorted_cargo else "未完成"],17,g.ICE)
- view.switch(g,45,718,268,57,"R    召回轮休","rest")
- view.switch(g,329,718,271,57,"H    返回包扎","aid",w.kit and p.hp<100)
- view.switch(g,764,718,282,57,"T    "+("切换常速" if w.slow else "切换慢速"),"slow")
- view.switch(g,1062,718,333,57,"空格    "+("暂停行车" if g.live else "恢复行车"),"resume",true)
+ g.text(45,680,"当前    /    "+n.NAMES[p.id]+"    ·    轮休每秒消除 3 疲劳    ·    包扎恢复 %d 健康"%[25 if n.a.hp[3]>0 else 15],18,TAG)
+ g.text(968,680,"本段作业    /    检修 %d 次    分拣 %s"%[w.repairs,"已完成" if w.sorted_cargo else "未完成"],17,g.ICE)
+ view.switch(g,45,700,268,80,"R    召回轮休","rest")
+ view.switch(g,329,700,271,80,"H    返回包扎","aid",w.kit and p.hp<100)
+ view.switch(g,764,700,282,80,"T    "+("切换常速" if w.slow else "切换慢速"),"slow")
+ view.switch(g,1062,700,333,80,"空格    "+("暂停行车" if g.live else "恢复行车"),"resume",true)

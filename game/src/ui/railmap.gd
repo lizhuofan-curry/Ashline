@@ -118,7 +118,7 @@ func act(g,id):
     g.panel="freight"
     g.freight.selected=0
     g.onboard.relocate(f,cut_count)
-    f.damage.announce("已脱离 %d 节    /    按空格恢复行车"%cut_count)
+    f.damage.announce("已脱离 %d 节    /    恢复行车"%cut_count)
     g.machinery.fx(0,g.gain())
    else:note="剩余货物不足或无法继续解挂"
   return

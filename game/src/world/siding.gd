@@ -164,13 +164,13 @@ func render(g):
  g.text(993,91,"%.1f s"%f.time_left(),31,g.GOLD)
  g.pad(1190,34,202,54,"返回    Esc","back")
  var margin=f.stopping()-f.left()
- var msg="空格发车   /   1 牵引   2 滑行   3 常用制动   4 紧急制动"
+ var msg="发车后留意红色限速点，在青色站台区停稳"
  if g.live:
-  msg="留意停车预测，三角标进入青色区后按 3" if f.passed else "红刻度是限速点    /    提前按 2 滑行，超速时按 3"
-  if f.passed and s.v<4:msg="按 1 恢复牵引，留意剩余时间"
-  if margin>=0:msg="保持制动，停稳后可领取奖励" if f.notch==2 else "已进入制动窗口，按 3"
-  if margin>24:msg="预计越线，按 4 紧急制动"
- elif s.t:msg="暂停中   /   可预选挡位   ·   空格继续   ·   R 重试"
+  msg="留意停车预测，三角标进入青色区后切至常用制动" if f.passed else "红刻度是限速点    /    提前滑行，超速时切至常用制动"
+  if f.passed and s.v<4:msg="恢复牵引，留意剩余时间"
+  if margin>=0:msg="保持制动，停稳后可领取奖励" if f.notch==2 else "已进入制动窗口，切至常用制动"
+  if margin>24:msg="预计越线，立即紧急制动"
+ elif s.t:msg="暂停中   /   调整挡位后继续行车"
  yard.console.frame(g,msg,g.RED if margin>24 else g.GOLD)
  yard.console.controls(g,f)
  if not f.reason:return

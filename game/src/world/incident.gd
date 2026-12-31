@@ -4,7 +4,7 @@ extends RefCounted
 const NAMES=["桥梁失稳","暴雪积冰","机舱火警"]
 const ACTION=["限速","撒砂","隔离"]
 const FAIL=["桥跨坍塌","积雪困车","机舱失火"]
-const HINTS=["早些投入限速器，或在道岔前改走支线。","接近冰区再撒砂，留足动能，必要时绕行。","起火后按 4 隔离牵引，灭火需要 4 秒。"]
+const HINTS=["早些投入限速器，或在道岔前改走支线。","接近冰区再撒砂，留足动能，必要时绕行。","起火后隔离牵引，灭火需要 4 秒。"]
 const TOTAL=12
 const GRACE=[0,6,3]
 var bulletin:int

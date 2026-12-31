@@ -73,6 +73,7 @@ func practice(rescue=false,boss=0):
   f.step()
  if rescue:
   n.decide(0,f)
+  scenery_fx.event=-1
   f.damage.strike(f,0)
   f.train.v=11.2
   f.notch=1
@@ -109,7 +110,12 @@ var ambience=7
 var motion=true
 var to_title=false
 var focus_item=0
+const Practice=preload("res://src/ui/practice.gd")
+const Driving=preload("res://src/ui/driving.gd")
 var mouse_focus=true
+var pad_active=false
+var nav=preload("res://src/ui/navigation.gd").new()
+var learned=false
 var drag_id=""
 var drag_origin=Vector2.ZERO
 var options_origin=""
@@ -181,6 +187,7 @@ func _ready():
  var args=OS.get_cmdline_user_args()
  if (get_tree().current_scene==self or start_title) and not (OS.is_debug_build() and ("--travel-preview" in args or "--yard-preview" in args)):
   load_prefs()
+  focus_item=1 if learned else 0
   panel="title"
  if not testing:
   machinery.attach(self)
@@ -392,6 +399,9 @@ func _process(delta):
      else:show_panel("leg_fail")
     else:
      if not deck.stage:save_result()
+     elif s.medal() and not learned:
+      learned=true
+      save_prefs()
      show_panel("result")
     queue_redraw()
     if s.reason==Incident.FAIL[0]:
@@ -407,33 +417,41 @@ func result_physics_summary():
  if s.incident and s.m==0:parts.append("入桥 %.1f km/h"%(s.v*3.6))
  return " · ".join(parts)
 
-func achievement_notice():
- return achievements.take_notice()
-
+var result_notice=""
+var record_delta=""
+var return_to_report=false
+const SHARE_MARK="挑战码  "
 func result_summary():
  var rank=s.medal()
  var title=["未送达","铜章","银章","金章"][rank]
- var reason="原因："+s.reason if not rank else "结果：交付完成"
- return "灰烬桥 · %s\n%s\n%s\n下一次调整：%s\n%s\n用时 %.2f 秒 · 钢板 %d/%d"%[title,reason,result_physics_summary(),failure_guidance(s.reason),retry_preservation(),s.t/20.,s.plates(),s.route[7]]
+ if s.incident:title+=" · "+Incident.NAMES[s.m]+" %02d"%s.incident.bulletin
+ return "灰烬桥 · %s · %s\n%s · 用时 %.2f 秒 · 钢板 %d/%d\n%s\n%s\n%s%s"%[s.route[0],title,"交付完成" if rank else s.reason,s.t/20.,s.plates(),s.route[7],result_physics_summary(),next_tip(),SHARE_MARK,s.code()]
 
-func failure_guidance(reason):
- match reason:
-  "钢板不足":return "提早开炉，达到目标后立刻关炉，把电量留给过桥。"
-  "冷却回路过热":return "温度接近 90°C 就开泵，必要时先停炉再冷却。"
-  "风暴追上列车":return "先提速再开炉，达到钢板目标后关炉，减少低速拖行。"
-  "失电停车":return "少用冷却泵和额外设备，接近桥头前保留牵引电量。"
-  "坡口验货未通过":return "进入 344 米坡口前，先准备至少 6 块钢板。"
-  "桥跨坍塌":return "入桥前降到限速以内，看到限速提示就先切换低档。"
-  "积雪困车":return "在积雪段保持牵引，不要让车速降到零。"
-  "机舱失火":return "先暂停并派乘员灭火，再恢复牵引继续行驶。"
-  _:return "观察右侧仪表，先处理红色警报，再继续加速。"
+func next_tip():
+ var gap=s.route[7]-s.plates()
+ match s.medal():
+  1:return "下次保住尾厢，交付达标即可拿银章。"
+  2:return "保住尾厢，再多交 %d 块钢板就能拿金章。"%(4+gap)
+  3:return "金章到手！复制行车记录，邀朋友挑战你的用时。"
+ match s.reason:
+  "钢板不足":
+   if not s.present(1):return "熔炉随尾厢脱离了。下次备齐钢板后再脱钩。"
+   if s.work==0:return "还差 %d 块。下次%s，炼够 %d 块再关炉。"%[gap,"发车前先开炉" if s.m==1 else "提速后打开熔炉",s.route[7]]
+   return "还差 %d 块，提早约 %.1f 秒开炉，够数后再关炉。"%[gap,(s.route[7]*600.-s.work)/(.68*s.furnace_kw())]
+  "冷却回路过热":return "冷却液达到 105°C。下次在 90°C 前开泵，必要时关炉。"
+  "风暴追上列车":return "还差 %d 米。上坡前先提速，钢板够数就关炉。"%ceili(s.incident.distance_left(s) if s.incident else s.route[5]-s.x)
+  "失电停车":return "电量耗尽，列车未能滑到终点。按需开泵，减少空耗。"
+  "坡口验货未通过":return "344 米处还差 %d 块钢板。试试发车前开炉。"%(6-s.plates())
+  "桥跨坍塌","积雪困车","机舱失火":return Incident.HINTS[s.m]
+  _:return s.route[10]
 
 func retry_preservation():
- return "本次重试保留当前编组、研究和已解锁路线。"
+ return "重试保留编组、研究和路线进度"
 
 func save_result():
  if not testing:
   achievements.record_result({"success":s.medal()>0,"rank":s.medal(),"peak":s.peak,"trips":s.trips,"incident":s.incident!=null})
+  result_notice=achievements.take_notice()
  if s.medal()==0 or testing:return
  var name_key=s.record_key()
  var score=s.medal()*10000-s.t
@@ -446,12 +464,20 @@ func save_result():
   if s.incident.support and not best.has_section_key("aid",key):
    best.set_value("aid",key,true)
    dirty=true
- if score>best.get_value("best",name_key,0):
+ var previous=best.get_value("best",name_key,0)
+ if previous and floori((previous+9999)/10000.)==s.medal():
+  var delta=(score-previous)/20.
+  record_delta=("刷新纪录，快 %.2f 秒"%delta if delta>0 else ("追平纪录" if not delta else "距同章纪录 %.2f 秒"%-delta))
+ elif score>previous:record_delta="本线新纪录" if previous else "首次交付"
+ if score>previous:
   best.set_value("best",name_key,score)
   dirty=true
  if dirty and best.save(record_path)!=OK:push_warning("无法保存本局成绩")
 func restart(i,n=0,keep=false,order_id=0):
  deck.reset()
+ result_notice=""
+ record_delta=""
+ return_to_report=false
  drag_id=""
  if keep and s.incident:order_id=s.incident.bulletin
  queue_redraw()
@@ -473,7 +499,13 @@ func restart(i,n=0,keep=false,order_id=0):
  panel=""
  note=""
 func challenge(text):
- var decoded=Sim.decode(text)
+ if text.length()>14000:return false
+ var value=text.strip_edges()
+ if value.begins_with("灰烬桥 · "):
+  var last=value.get_slice("\n",value.get_slice_count("\n")-1)
+  if not last.begins_with(SHARE_MARK):return false
+  value=last.trim_prefix(SHARE_MARK)
+ var decoded=Sim.decode(value)
  if decoded.is_empty():return false
  var o=Sim.new(decoded[0],decoded[1])
  o.setup(decoded[4],decoded[5])
@@ -500,6 +532,7 @@ func challenge(text):
  rival=outcome
  return true
 func show_panel(which):
+ if panel=="result" and which in ["share","yard"]:return_to_report=true
  drag_id=""
  queue_redraw()
  if panel=="":held=live
@@ -508,6 +541,10 @@ func show_panel(which):
  note=""
 func dismiss():
  queue_redraw()
+ if return_to_report and panel in ["share","yard"]:
+  return_to_report=false
+  show_panel("result")
+  return
  if to_title and panel in ["yard","dispatch","risk","maps","share","manual"]:
   go_title()
   return
@@ -623,7 +660,9 @@ func action(id):
     DisplayServer.clipboard_set(summary)
     if not testing:
      achievements.record_share()
-     achievements.publish_result(summary)
+     achievements.publish_result(summary.get_slice("\n",0))
+     var unlocked=achievements.take_notice()
+     if unlocked:result_notice=unlocked
     note="已复制本局行车记录"
   "load":
    if not challenge(DisplayServer.clipboard_get()):note="需要有效的 AS6、AS4 或 AS2 挑战码"
@@ -658,18 +697,45 @@ func controller_key(e):
  return 0
 
 func controls(e):
- var pad_key=controller_key(e)
- if pad_key:
+ if e is InputEventJoypadButton and e.pressed:
+  if not pad_active:nav.clear()
+  pad_active=true
   mouse_focus=false
+  queue_redraw()
+  var code=controller_key(e)
   if panel=="title":
-   deck.nav(self,pad_key)
-  elif pad_key==KEY_ESCAPE:
-   action("cab_back" if panel in ["settings","pause","quit_ask","home_ask"] else "back")
-  elif pad_key==KEY_ENTER and panel=="pause":
-   action("cab_back")
-  elif pad_key==KEY_ENTER and panel=="home_ask":
-   action("home")
-  return
+   deck.nav(self,code)
+   return
+  if ride.collapse():
+   if code in [KEY_ENTER,KEY_ESCAPE]:ride.crash=ride.DURATION
+   return
+  if code==KEY_ESCAPE:
+   if live and panel in ["freight","net_spur","net_watch","net_inside"]:
+    live=false
+    return
+   e=InputEventKey.new()
+   e.keycode=KEY_ESCAPE
+   e.pressed=true
+  else:
+   if code:nav.navigate(self,code)
+   elif deck.stage and panel=="" and e.button_index==JOY_BUTTON_START:action("go")
+   else:nav.shortcut(self,e.button_index)
+   return
+ elif e is InputEventKey and e.pressed and not e.echo:
+  if pad_active:
+   pad_active=false
+   nav.clear()
+   queue_redraw()
+  if not (e.meta_pressed or e.ctrl_pressed or e.alt_pressed):
+   if panel not in ["title","net_watch","net_inside"] and (e.keycode==KEY_TAB or (nav.keyboard and (e.keycode in nav.DIRECTIONS or e.keycode==KEY_ENTER))):
+    nav.navigate(self,e.keycode,e.shift_pressed)
+    return
+   if e.keycode==KEY_ESCAPE:nav.clear()
+ elif e is InputEventMouseButton or (e is InputEventMouseMotion and e.relative.length_squared()>0):
+  if pad_active or nav.keyboard:queue_redraw()
+  pad_active=false
+  mouse_focus=true
+  nav.clear()
  if panel=="net_map" and not atlas.locked and atlas.survey.pointer(self,e):return
  var desk=freight.console
  if desk.dragging:
@@ -689,9 +755,7 @@ func controls(e):
  if panel=="net_inside" and e is InputEventKey and e.keycode!=KEY_F11:
   onboard.input(self,e)
   return
- if e is InputEventMouseMotion:
-  mouse_focus=true
-  return
+ if e is InputEventMouseMotion:return
  if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed and drag_id!="":
   var dx=(get_global_transform_with_canvas().affine_inverse()*e.position).x-drag_origin.x
   var id=drag_id
@@ -712,7 +776,7 @@ func controls(e):
     if panel in ["freight","net_spur"] and target[1].begins_with("gear"):
      desk.dragging=true
      desk.drag(self,get_global_transform_with_canvas().affine_inverse()*e.position)
-    elif panel=="" and target[1] in ["0","1","2"] and target[0].position.y>510:
+    elif not mobile and panel=="" and target[1] in ["0","1","2"] and target[0].position.y>510:
      drag_id=target[1]
      drag_origin=get_global_transform_with_canvas().affine_inverse()*e.position
      queue_redraw()
@@ -722,6 +786,8 @@ func controls(e):
  if e.meta_pressed or e.ctrl_pressed or e.alt_pressed:return
  if e.keycode==KEY_F11:action("screen")
  elif deck.guide_input(self,e):return
+ elif panel=="medals":
+  if e.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE]:action("back")
  elif panel=="radio":
   if e.keycode==KEY_ESCAPE:action("back")
   elif e.keycode in [KEY_1,KEY_2]:action("repair_call" if e.keycode==KEY_1 else "battle_call")
@@ -792,7 +858,17 @@ func text(x,y,value,size=18,color=Color.WHITE):
  draw_string(font,Vector2(x,y),label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 func mid(x,y,value,size=18,color=Color.WHITE):
  text(x-font.get_string_size(str(value),HORIZONTAL_ALIGNMENT_LEFT,-1,size).x/2,y,value,size,color)
+# Remove only marked keyboard hints. Numbers such as prices and carriage IDs
+# are part of gameplay, so never strip arbitrary digits from a label.
+func control_label(label):
+ if not mobile and not pad_active:return label
+ for key in ["Esc","ESC","F11","空格","回车","↵","R","H","E","F","C","U","X","J","K","Q","G","P","L","M","T","D","B","V","N","S"]:
+  if label.ends_with(" "+key):return label.trim_suffix(key).strip_edges()
+  if label.begins_with(key+"  "):return label.trim_prefix(key).strip_edges()
+ return label
+
 func pad(x,y,w,h,label,id,active=false,lit=null):
+ label=control_label(label)
  deck.button(self,x,y,w,h,label,id,active,"",17,lit)
 func halo(x,y,r,color):
  for k in range(8,0,-1):
@@ -910,6 +986,11 @@ func car(i,x,dist,t,slot):
   if s.drive and s.on_grid() and not (s.incident and s.incident.traction_cut(s,s.mass())):box(x+36,373,66,3,ICE)
  photo.transform(self)
 func _draw():
+ render_frame()
+ Practice.highlight(self)
+ if mobile:phone.highlight(self)
+ nav.decorate(self)
+func render_frame():
  hits.clear()
  if panel=="bounty":
   Hunt.render(self)
@@ -935,7 +1016,7 @@ func _draw():
  if panel.begins_with("camp"):
   Station.render(self)
   return
- if panel=="title":
+ if panel in ["title","medals"]:
   Cab.title(self)
   return
  if panel=="settings" and options_origin=="title" or panel=="quit_ask":
@@ -1024,71 +1105,7 @@ func draw_hud():
  elif touring:
   text(437,104,"联运 %d / 3    ·    %s    ·    磨损 %d 级    ·    牵引效率 %.1f%%"%[s.m+1,"加急单" if rail.state.express else "标准单",s.wear,90-3.5*s.wear],17,ICE)
  grid_overlay()
- var notice=""
- if s.reason:notice=s.reason+"   /   "+Sim.MEDALS[s.medal()]
- elif s.tripped>=0:notice="接头 %d 跳闸   /   断开过载设备后合闸"%(s.tripped+1)
- elif s.hazard()>=0:notice="接头 %d 超载   /   %.1f 秒后跳闸，请减载"%[s.hazard()+1,(Sim.TRIP_STEPS-s.overload[s.hazard()])/20.0]
- elif not live and not testing:notice="限时交付 %d 块   ·   %s"%[s.route[7],s.route[10]] if not s.t else "已暂停   /   可预设开关"
- elif not s.on_grid():notice="电量耗尽   /   惯性滑行"
- elif s.incident and s.m==0 and s.incident.warning(s) and s.v>s.incident.speed_limit(s.mass())*.85:
-  notice="前方限速 %.1f km/h   /   立即减速"%(s.incident.speed_limit(s.mass())*3.6)
- elif s.temp>=85:
-  if not s.present(2):notice="水泵已脱离   /   关炉滑行降温"
-  elif s.temp>=90:notice="高温   /   留意温度趋势" if s.pump else "高温   /   按 3 开泵"
-  else:notice="升温预警 %.1f°C   /   提前开泵或关炉"%s.temp
- elif s.remaining()<2.0 and s.x<s.route[5]:
-  notice="电量危险 %.1f kWh   /   关闭非必要设备并保留滑行距离"%s.remaining()
- elif s.m==1 and s.x<344 and s.plates()<6:notice="距验货 %d m   /   必须备齐 6 块"%ceili(344-s.x)
- elif s.plates()<s.route[7] and not s.present(1):notice="已失去熔炉，无法完成交付。按 R 重开"
- elif s.plates()<s.route[7] and not s.heat and time<(s.route[7]-s.plates())*600.0/(s.furnace_kw()*.68)+6:notice="交付临近   /   按 2 开炉"
- if mobile:notice=notice.replace("按 2 开炉","点熔炉开炉").replace("按 3 开泵","点水泵降温").replace("按 R 重开","请重开")
- if notice!="":
-  deck.cut(self,432,143,576,54,Color(INK,.89),12)
-  mid(720,178,notice,21,GOLD)
- if mobile:
-  var goal="当前目标：在风暴抵达前，交付 %d 块钢板"%s.route[7]
-  if touring:goal="当前目标：完成第 %d / 3 段联运"%(s.m+1)
-  elif on_run:goal="当前目标：让生活舱和乘员安全抵达下一站"
-  box(72,111,1296,25,Color(INK,.82))
-  text(88,130,goal,16,ICE)
- for i in range(4):
-  var car_type=s.order[i]
-  if i==0 and s.lost:
-   if not clean:
-    box(108,527,174,38,INK)
-    mid(194,551,Sim.CAR[car_type]+"已脱离",18,GOLD)
-   continue
-  var id=[3,1,2,0][car_type]
-  var rect=Rect2(36+i*350,287,320,209)
-  if car_type!=0 or (i==0 and not on_run):hits.append([rect,str(id),panel])
-  var lit=[false,s.heat,s.pump,s.drive][car_type] and s.supply(car_type)
-  if car_type==3 and s.incident and s.incident.traction_cut(s,s.mass()):lit=false
-  if rect.has_point(get_local_mouse_position()) and panel=="":
-   draw_rect(rect,Color(GOLD,.7),false,2)
-   var desc=["补给厢   /   "+Sim.GEAR[s.gear[0]],"制板 %d kW  /  每块 %.2f 秒"%[s.furnace_kw(),600.0/(s.furnace_kw()*.68)],"水泵 %d kW   /   105°C 停机"%s.pump_kw(),"牵引分配剩余电力   /   关闭滑行"][car_type]
-   if on_run and car_type==0:desc="生活舱   /   已改建 %d 处   ·   禁止脱钩"%camp.a.rooms.size()
-   box(rect.position.x,251,320,34,Color(INK,.93))
-   mid(rect.position.x+160,274,desc,16,GOLD)
-  if not clean or rect.has_point(get_local_mouse_position()):
-   var label=["尾厢  /  脱钩" if i==0 else Sim.GEAR[s.gear[0]]+" · 补给","2    制板中" if lit else "2    开炉","3    冷却中" if lit else "3    开泵","1    牵引中" if lit else "1    滑行"][car_type]
-   if car_type==3 and s.incident and s.incident.traction_cut(s,s.mass()):label="隔离中" if s.incident.isolation else "自动限速"
-   elif car_type and not s.on_grid():label="离线"
-   elif car_type and i<=s.tripped:label=["","2   熔炉","3   水泵"][car_type]+(" · 待送电" if (s.heat if car_type==1 else s.pump) else " · 断开")
-   if on_run and car_type==0:label="生活舱    %d 人"%camp.living()
-   if label.left(1) in ["1","2","3"]:label=label.substr(1).strip_edges()
-   if car_type==0 and (i>0 or on_run):
-    box(107+i*350,527,174,38,INK)
-    mid(194+i*350,551,label,18,ICE)
-   else:
-    if car_type==0:pad(117+i*350,527,155,39,label,str(id))
-    elif not mobile:
-     Cab.lever(self,114+i*350,527,label,id,car_type,lit)
-     if not clean:deck.key(self,333+i*350,548,str(id+1))
-   if i==0:
-    if car_type!=0:pad(40,527,69,39,"脱钩","3")
-    for k in range(4):line(118,534+8*k,125,529+8*k,GOLD,3)
- if mobile:
-  deck.mobile_controls(self)
+ Driving.render(self,f,time)
  if info:
   box(36,114,370,128,Color(INK,.95))
   text(52,142,"车重 %d t    加速度 %+.3f m/s²"%[s.mass()/1000,f[3]],17,ICE)
@@ -1097,7 +1114,7 @@ func draw_hud():
    text(52,198,"附着 %.3f    制动与雪阻 %.1f kN"%[f[10],f[9]/1000],17,ICE)
   else:text(52,198,"风阻 %.1f kN   滚阻 %.1f kN"%[f[6]/1000,f[7]/1000],17)
   text(52,226,"用电 %.0f kW   温变 %+.2f °C/s"%[f[1],f[2]],17)
- if ghost.size():text(431,126,"对手   "+rival,17,GOLD)
+ if ghost.size() and s.tripped<0:text(431,224,"对手   "+rival,17,GOLD)
  deck.dashboard(self,false)
 func profile():
  var y=[0.0]
@@ -1148,7 +1165,7 @@ func draw_popup():
   if s.incident:
    tips[4]="4 "+Incident.ACTION[s.m]+"   /   "+Incident.HINTS[s.m]
    tips[5]="5 提前绕行，6 投送 1 块钢板救援。过道岔后无法绕行。"
-  if mobile:
+  if mobile or pad_active:
    tips[1]="点机车切换牵引与滑行。机车使用剩余电力。"
    tips[2]="点熔炉制板，占用 %d kW，达标后再点关炉。"%s.furnace_kw()
    tips[3]="点水泵降温，占用 %d kW。冷却液达到 105°C 会停机。"%s.pump_kw()
@@ -1157,6 +1174,11 @@ func draw_popup():
     tips[4]=Incident.ACTION[s.m]+"   /   "+Incident.HINTS[s.m]
     tips[5]="过道岔前可以绕行。投送 1 块钢板可救援。"
    tips[6]="右下角暂停后仍可操作设备。点菜单可以回到主页。"
+   if pad_active:
+    tips[1]="X 切换牵引与滑行。机车使用剩余电力。"
+    tips[2]="Y 控制熔炉，达标后关炉。"
+    tips[3]="RB 控制水泵。冷却液达到 105°C 会停机。"
+    tips[6]="方向键选择，A 确认，B 返回，Start 暂停行车。"
   for i in range(tips.size()):text(408,265+42*i,tips[i],18,PALE)
   pad(404,552,188,46,"重开此局","retry",true)
   pad(826,552,188,46,"引擎与许可","licenses")
@@ -1164,7 +1186,7 @@ func draw_popup():
   text(404,278,"离线比成绩，不支持实时联机。",20)
   text(404,324,"结算前仅分享路况，结算后可与本局轨迹竞速。",18,PALE)
   text(404,378,s.code().left(43)+("…" if s.code().length()>43 else ""),19,ICE)
-  text(404,436,"复制朋友发来的码，再点读取剪贴板，会重开本局。",17,PALE)
+  text(404,436,"复制挑战码或整份行车记录，读取成功后重开本局。",17,PALE)
   pad(404,480,216,46,"复制挑战码","copy",true)
   pad(665,480,216,46,"读取剪贴板","load")
   text(404,582,note,18,GOLD)
@@ -1276,7 +1298,7 @@ func draw_yard():
  text(695,651,["脱钩时丢失补给及该厢电池的剩余电量。","脱钩时丢失熔炉，无法继续生产。","脱钩时丢失水泵，只能自然散热。"][draft.order[0]],17,GOLD)
  line(82,681,1355,681,Color("465b66"))
  var same=draft.design==s.design and not s.classic
- var guidance="选中车厢后调整位置，点下方按钮装配。" if mobile else "选择车厢后，用左右箭头换位。按回车装配，Esc 放弃修改。"
+ var guidance="选中车厢后调整位置，点下方按钮装配。" if mobile or pad_active else "选择车厢后，用左右箭头换位。按回车装配，Esc 放弃修改。"
  if not same and s.t:guidance="装配后将从起点重新发车。"
  if not same and ghost.size():guidance="更换编组将重开本局并退出当前约战。"
  text(86,730,guidance,18,PALE)
@@ -1306,7 +1328,7 @@ func grid_overlay():
    box(x-60,462,120,31,INK)
    mid(x,483,"断路" if s.tripped==k else "%d / %d kW"%[flow[k],s.rating(k)],15,col)
  if s.tripped>=0 and s.reason=="":
-  pad(586,207,268,39,"检查电路" if mobile else "检查电路    /    B","breaker",true)
+  pad(586,207,268,39,"检查电路" if mobile or pad_active else "检查电路    /    B","breaker",true)
 func breaker():
  if s.tripped<0:return
  var flow=s.grid(false,false,true)[0]
@@ -1754,7 +1776,7 @@ func risk_screen():
   if rank:text(x+234,494,"%s  %.2f s"%[Sim.MEDALS[rank],(rank*10000-saved)/20.0],16,GOLD if rank==3 else ICE)
   pad(x+16,524,368,50,"%d     驶入%s"%( [i+1,r[0]] ),"risk_line"+str(i))
  line(96,623,1340,623,Color("415567"))
- text(98,668,"4  处置险情      5  提前绕行      6  投送钢板      空格  暂停调度",20,ICE)
+ text(98,668,"行车中可暂停，再选择处置险情、提前绕行或投送钢板" if mobile or pad_active else "4  处置险情      5  提前绕行      6  投送钢板      空格  暂停调度",20,ICE)
  text(98,711,"单局救援并抵达可收集勋记。联运投送 1 块钢板，到站另付 12 点。",17,PALE)
  pad(1004,655,329,60,"三站联运    /    第 %02d 号"%chosen,"risk_tour",true)
 func incident_hud(y):
@@ -1810,7 +1832,7 @@ func incident_hud(y):
  box(1016,113,383,h,Color(INK,.95))
  box(1016,113,5,h,ink)
  text(1037,145,title,20,ink)
- if mobile:
+ if mobile or pad_active:
   if button:button=button.trim_prefix("4 ").trim_prefix("6 ").strip_edges()
   second=second.trim_prefix("5 ").strip_edges()
   detail=detail.replace("按 4","点隔离")
@@ -1892,13 +1914,13 @@ func load_prefs():
  for k in ["volume","ambience"]:
   var val=cfg.get_value("cab",k,get(k))
   if typeof(val)==TYPE_INT:set(k,clampi(val,0,10))
- for k in ["motion","mute"]:
+ for k in ["motion","mute","learned"]:
   var val=cfg.get_value("cab",k,get(k))
   if typeof(val)==TYPE_BOOL:set(k,val)
 func save_prefs():
  if testing:return
  var cfg=ConfigFile.new()
- for k in ["volume","ambience","motion","mute"]:cfg.set_value("cab",k,get(k))
+ for k in ["volume","ambience","motion","mute","learned"]:cfg.set_value("cab",k,get(k))
  prefs_error="" if cfg.save(record_path+".prefs")==OK else "设置保存失败"
  if gain()==0:
   sample.stop()
@@ -1913,7 +1935,7 @@ func go_title():
  trading.clear()
  restart(0)
  clean=false
- focus_item=0
+ focus_item=1 if learned else 0
  panel="title"
 func cab_action(id):
  if panel=="title" and id in ["tour","risk","yard","maps","manual","share"]:

@@ -70,62 +70,51 @@ static func title(g):
   var b=Color(DARK,0)
   g.draw_polygon(PackedVector2Array([Vector2(0,span[0]),Vector2(1440,span[0]),Vector2(1440,span[1]),Vector2(0,span[1])]),PackedColorArray([a,a,b,b]))
  g.box(0,805,1440,5,DARK)
- g.deck.sign.logo(g)
+ if g.panel=="medals":
+  g.deck.gallery(g)
+  return
+ if not g.deck.more:g.deck.sign.logo(g)
  g.deck.home(g)
 static func dialog(g):
  g.box(0,0,1440,810,Color(DARK,.78))
- var h=504 if g.panel=="settings" else 342
- var top=(810-h)*.5
- g.box(386,top,668,h,DARK)
- g.draw_rect(Rect2(390,top+4,660,h-8),Color("69808c"),false,1)
- g.box(428,top+42,5,34,BRASS)
+ var options=g.panel=="settings"
+ var height=664 if options else 446
+ var top=(810-height)*.5
+ var ui=g.deck
+ ui.cut(g,301,top,838,height,DARK,16,METAL)
  var titles={"settings":"系统设置","pause":"行车暂停","quit_ask":"退出游戏？","home_ask":"返回主菜单？"}
- g.text(451,top+70,titles[g.panel],28,WHITE)
- g.line(430,top+102,1008,top+102,METAL,2)
- if g.panel=="settings":
+ ui.icon(g,367,top+62,"settings" if options else "pause" if g.panel=="pause" else "exit",BRASS,1.4)
+ g.text(408,top+74,titles[g.panel],32,WHITE)
+ g.box(346,top+111,748,3,METAL)
+ if options:
   for i in range(2):
    var name_=["volume","ambience"][i]
    var level=g.get(name_)
-   var y=top+130+i*62
-   g.text(432,y+28,["总音量","风声"][i],20)
-   g.pad(604,y,55,40,"−",name_+"-")
-   for k in range(10):g.box(679+k*19,y+9,15,23,BRASS if k<level else METAL)
-   g.pad(881,y,55,40,"+",name_+"+")
-   g.text(949,y+27,"%d%%"%(level*10),17,FADED)
-  g.pad(432,top+268,267,46,"声音    /    "+("静音" if g.mute else "开启"),"sound")
-  g.pad(729,top+268,277,46,"减少动态效果    /    "+("关闭" if g.motion else "开启"),"motion")
-  if g.mobile:g.text(432,top+364,"横屏触控    /    系统返回键",17,FADED)
-  else:g.pad(432,top+334,267,46,"窗口与全屏    F11","screen")
-  g.pad(729,top+334,277,46,"引擎与许可","licenses")
-  g.text(432,top+449,g.prefs_error if g.prefs_error else "精简模式关闭震屏、飞溅与悬挂晃动",16,FADED)
-  g.pad(853,top+415,154,48,"返回","cab_back",true)
+   var y=top+138+i*100
+   g.text(354,y+48,["总音量","风声"][i],24)
+   ui.button(g,501,y,96,76,"−",name_+"-",false,"",29)
+   for k in range(10):g.box(625+k*23,y+20,18,36,BRASS if k<level else METAL)
+   ui.button(g,876,y,96,76,"+",name_+"+",false,"",29)
+   g.text(997,y+47,"%d%%"%(level*10),22,FADED)
+  ui.button(g,346,top+342,356,82,"声音    /    "+("静音" if g.mute else "开启"),"sound")
+  ui.button(g,732,top+342,362,82,"减少动态效果    /    "+("关闭" if g.motion else "开启"),"motion")
+  if g.mobile:g.text(354,top+491,"横屏触控    /    系统返回键",21,FADED)
+  else:ui.button(g,346,top+447,356,82,g.control_label("窗口与全屏    F11"),"screen")
+  ui.button(g,732,top+447,362,82,"引擎与许可","licenses")
+  g.text(350,top+603,g.prefs_error if g.prefs_error else "减少震屏、飞溅与车厢晃动",20,FADED)
+  ui.button(g,828,top+560,266,76,"返回","cab_back",true,"back",24)
  elif g.panel=="pause":
-  g.text(431,top+151,g.s.route[0]+"     /     空格或 Esc 返回驾驶台",20,FADED)
-  g.pad(431,top+189,274,46,"返回驾驶台","cab_back",true)
-  g.pad(728,top+189,278,46,"系统设置","settings")
-  g.pad(431,top+254,274,46,"重试本段","retry")
-  g.pad(728,top+254,278,46,"主菜单","home_ask")
+  g.text(349,top+167,g.s.route[0]+"    /    "+("B 返回驾驶台" if g.pad_active else ("计时已暂停" if g.mobile else "空格或 Esc 返回驾驶台")),22,FADED)
+  ui.button(g,346,top+207,356,84,"返回驾驶台","cab_back",true,"play",25)
+  ui.button(g,732,top+207,362,84,"系统设置","settings",false,"settings",25)
+  ui.button(g,346,top+316,356,84,"重试本段","retry",false,"train",25)
+  ui.button(g,732,top+316,362,84,"主菜单","home_ask",false,"menu",25)
  else:
   var home=g.panel=="home_ask"
-  var hint=("本段行驶进度会丢失，已保存的车站进度保留。" if g.touring or g.on_run else "将结束当前行程，已获得的成绩保留。") if home else "单局成绩和最近的车站存档会保留。"
-  g.text(431,top+168,hint,19,FADED)
-  g.pad(431,top+232,271,49,"取消","cab_back",true)
-  g.pad(731,top+232,275,49,"返回主菜单" if home else "退出游戏","home" if home else "quit_game")
-static func lever(g,x,y,label,id,car,lit):
- var col=[DARK,BRASS,g.ICE,Color("b0ebbc")][car]
- var hot=g.deck.hit(g,x-3,y-8,204,62,str(id))
- g.deck.cut(g,x-2,y-5,202,53,DARK,10,col if hot or lit else Color("506873"))
- g.deck.cut(g,x+4,y,54,42,METAL,7)
- g.box(x+10,y+15,43,10,DARK)
- var a=g.ride.toggles[car-1] if g.motion else float([g.s.heat,g.s.pump,g.s.drive][car-1])
- if g.drag_id==str(id):a=clampf((g.get_local_mouse_position().x-x-18)/26.0,0.0,1.0)
- var px=x+11+26*a
- g.box(px,y+6,15,27,Color("0b0f16"))
- g.box(px,y+5,15,24,col if lit else FADED)
- for i in range(3):g.line(px+3,y+12+4*i,px+12,y+12+4*i,METAL,1)
- var long_label=label.length()>8
- if not long_label:g.deck.icon(g,x+82,y+20,["","fire","snow","train"][car],col if lit else FADED,.96)
- g.mid(x+(130 if long_label else 142),y+27,label,16 if long_label else 19,col if lit else WHITE)
+  var hint=("本段行驶进度会丢失，已保存的车站进度保留。" if g.touring or g.on_run else "本趟行车将结束，已获得的成绩保留。") if home else "单局成绩和最近的车站存档会保留。"
+  g.mid(720,top+216,hint,23,FADED)
+  ui.button(g,346,top+300,356,88,"取消","cab_back",true,"back",24)
+  ui.button(g,732,top+300,362,88,"返回主菜单" if home else "退出游戏","home" if home else "quit_game",false,"exit",24)
 static func sparks(g,t):
  for j in range(40):
   var u=fposmod(j*.713+t*2.7,1.0)
@@ -162,4 +151,4 @@ static func wreck(g):
  g.box(0,745,1440,65,DARK)
  g.text(53,43,"北境铁路    /    紧急停运",21,g.RED)
  g.text(53,786,"桥跨坍塌     ·     入桥车速 %.1f km/h     /     限速 %.1f km/h"%[g.s.v*3.6,g.s.incident.speed_limit(g.s.mass())*3.6],19,BRASS)
- g.text(1179,786,"空格跳过演出",17,FADED)
+ g.text(1179,786,"按 A 跳过演出" if g.pad_active else ("点屏幕跳过演出" if g.mobile else "空格跳过演出"),17,FADED)

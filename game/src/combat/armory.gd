@@ -187,7 +187,7 @@ func render(g):
  if known and (data.gun if col==1 else data.body)==row+1:caption="已装配"
  if not known:caption="研发并装配    ·    %d 点"%Tech.COST[col] if col==level else "需前置技术"
  g.pad(921,548,450,64,caption+"      ↵","install",known or (col==level and data.points>=Tech.COST[col]))
- g.text(45,684,note if note else "方向键或点击浏览，回车确认。车体与主炮可以跨系混搭，强化跟随车体。",18,g.GOLD if note else g.PALE)
+ g.text(45,684,note if note else "选择一项改装后确认。车体与主炮可以跨系混搭，强化跟随车体。",18,g.GOLD if note else g.PALE)
  g.pad(45,716,236,56,"恢复原装    R","stock")
  var bits=data.get("relics",0)
  g.text(302,750,["演练不写入存档" if demo else "研发不退点","拦截 +0.25 秒","散热 +20%","拦截 +0.25 秒  ·  散热 +20%"][bits],16,DIM)

@@ -88,7 +88,7 @@ static func chart(g,ui):
  var names=[]
  for k in [today[0],today[1]]:names.append(n.CITIES[k] if k in zone or k==6 else "未知")
  var closed="封锁    "+" — ".join(names)
- g.text(44,696,closed+("    /    双指缩放    拖动平移" if g.mobile else "    /    滚轮缩放    拖动平移    0 复位"),16,DIM)
+ g.text(44,696,closed+("    /    方向键选站" if g.pad_active else "    /    双指缩放    拖动平移" if g.mobile else "    /    滚轮缩放    拖动平移    0 复位"),16,DIM)
  var done=n.Frontier.has(a,"cleared",a.city)
  g.pad(688,666,266,44,"支线记录    E" if done else ("探索支线    E" if n.Frontier.has(a,"scanned",a.city) else "追踪信号    E"),"signal",not done)
  g.pad(45,729,166,49,"集市与乘员 M","market")
@@ -100,8 +100,8 @@ static func chart(g,ui):
  g.text(979,676,"到站优惠    /    "+n.GOODS[[2,0,1][o.job]]+" 降价 2 币，最低 1 币",16,g.ICE)
  var needs=0
  for k in range(6):needs+=n.Fleet.Damage.bill(a.fleet,k)
- g.pad(642,729,170,49,"改装 L   ·   %d 点"%a.tech.points,"lab",a.tech.points>=2)
- g.pad(825,729,130,49,"检修 P"+(" !" if needs else ""),"depot",needs>0)
+ g.pad(642,729,170,49,"改装   ·   %d 点"%a.tech.points,"lab",a.tech.points>=2)
+ g.pad(825,729,130,49,"检修"+(" !" if needs else ""),"depot",needs>0)
  g.pad(976,704,421,74,"接单编组     →     "+n.CITIES[n.target],"dispatch",true)
 static func market(g,ui):
  var n=ui.n
@@ -166,15 +166,15 @@ static func event(g,ui):
   for j in [1,2,4,5,6]:
    if c[j]:effects.append(["","币","口粮","","零件","全员健康","援助"][j]+" %+d"%c[j])
   var x=265+467*i
-  g.pad(x,396,442,67,str(i+1)+"    "+c[0],"decision"+str(i),n.possible(c))
+  g.pad(x,396,442,67,c[0] if g.mobile or g.pad_active else str(i+1)+"    "+c[0],"decision"+str(i),n.possible(c))
   g.mid(x+221,503,"   ·   ".join(effects) if effects else "无需额外消耗",18,g.PALE)
- g.text(265,566,ui.note if ui.note else "到站统一结算。选择后按空格继续，Esc 放弃本段回编组场。",17,g.GOLD)
+ g.text(265,566,ui.note if ui.note else "到站统一结算。选好后继续行车，放弃本段将回到编组场。",17,g.GOLD)
  g.pad(265,594,222,43,"放弃本段","back")
  if n.trip.event==0:
   var id=n.bounty(f.map)
   var prize=n.Tech.RELICS[id] if not (n.a.tech.get("relics",0)&id) else "已收集"
-  g.pad(509,586,257,58,"3    迎战   /   18 币  1 件","fight")
-  g.pad(781,586,395,58,"4    "+n.Tech.BOSSES[id]+"    36 币  2 件   ·   "+prize,"hunt",true)
+  g.pad(509,586,257,58,"迎战   /   18 币  1 件","fight")
+  g.pad(781,586,395,58,n.Tech.BOSSES[id]+"    36 币  2 件   ·   "+prize,"hunt",true)
 static func render(g,ui):
  var n=ui.n
  var a=n.a
@@ -232,7 +232,7 @@ static func render(g,ui):
    g.text(52,749,{"北境同盟":"沿线城市加入了你的互助铁路。","晨星重燃":"晨星港的灯再次亮起。","无人应答":"车上已无人接听电报。","封冻之夜":"最后的线路已被冰雪封住。"}[a.end],21,g.PALE)
    g.pad(1070,713,325,60,"新开路网","new",true)
   else:
-   if g.panel=="net_report":g.text(61,750,"研发点 %d    /    回到路网按 L 改装列车"%a.tech.points,20,g.ICE)
+   if g.panel=="net_report":g.text(61,750,"研发点 %d    /    回到路网改装列车"%a.tech.points,20,g.ICE)
    g.pad(1070,713,325,60,"继续选线","back",true)
  if ui.locked:
   g.hits.clear()

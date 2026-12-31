@@ -1,12 +1,12 @@
 extends RefCounted
 
 const DEFINITIONS={
- "first_dispatch":["首趟交付","完成第一次行车记录"],
+ "first_dispatch":["首次行车","完成第一次独立行车记录"],
  "gold_delivery":["金色时刻","取得金章"],
- "physics_aware":["读懂铁轨","在峰温低于 90°C 的情况下完成交付"],
+ "physics_aware":["读懂铁轨","峰温低于 90°C 并完成交付"],
  "clean_run":["无跳闸运行","完成交付且全程没有跳闸"],
  "storm_runner":["穿过风暴","完成一段灾难调度"],
- "share_run":["发车广播","复制并分享一条行车记录"]
+ "share_run":["发车广播","在结算页复制行车记录"]
 }
 const STEAM_IDS={
  "first_dispatch":"ASHLINE_FIRST_DISPATCH",
@@ -79,6 +79,18 @@ func steam_id(id):
  return STEAM_IDS.get(id,"")
 func icon_path(id,achieved=true):
  return (ICONS.get(id,"")%["unlocked" if achieved else "locked"])
+
+# The clean_run source is a full 3 x 2 contact sheet for both variants.
+# Read a region per medal instead of displaying a partial or mixed tile.
+const TILES=["first_dispatch","gold_delivery","physics_aware","clean_run","storm_runner","share_run"]
+func gallery_icon(id,achieved):
+ var tile=TILES.find(id)
+ var atlas=AtlasTexture.new()
+ atlas.atlas=load(icon_path("clean_run",achieved))
+ var cell=Vector2(atlas.atlas.get_size())/Vector2(3,2)
+ atlas.region=Rect2(Vector2(tile%3,floori(tile/3.))*cell,cell)
+ atlas.filter_clip=true
+ return atlas
 
 func summary():
  return "%d / %d 成就"%[unlocked.size(),DEFINITIONS.size()]
