@@ -7,9 +7,9 @@
 <p align="center">
   <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.22.2/Ashline-0.22.2-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
   <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.22.2/Ashline-0.22.2-macOS.zip"><b>🍎 macOS</b></a>　│　
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.21.0/Ashline-0.21-Android.apk"><b>📱 Android APK</b></a>
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.22.3/Ashline-0.22.3-Android.apk"><b>📱 Android APK</b></a>
 </p>
-<p align="center">单人离线 · 简体中文 · Godot 4.8　/　Windows 与 macOS 已更新至 v0.22.2　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.22.2">v0.22.2 UI 优化与源码说明</a></p>
+<p align="center">单人离线 · 简体中文 · Godot 4.8　/　移动端体验优化至 v0.22.3　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.22.3">v0.22.3 Android 与 UI 更新</a></p>
 
 ## <img src="docs/icons/bolt.svg" width="28" alt=""> 刚好够电。前提是你舍得关炉。
 

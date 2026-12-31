@@ -1081,12 +1081,14 @@ func draw_hud():
     mid(194+i*350,551,label,18,ICE)
    else:
     if car_type==0:pad(117+i*350,527,155,39,label,str(id))
-    else:
+    elif not mobile:
      Cab.lever(self,114+i*350,527,label,id,car_type,lit)
-     if not mobile and not clean:deck.key(self,333+i*350,548,str(id+1))
+     if not clean:deck.key(self,333+i*350,548,str(id+1))
    if i==0:
     if car_type!=0:pad(40,527,69,39,"脱钩","3")
     for k in range(4):line(118,534+8*k,125,529+8*k,GOLD,3)
+ if mobile:
+  deck.mobile_controls(self)
  if info:
   box(36,114,370,128,Color(INK,.95))
   text(52,142,"车重 %d t    加速度 %+.3f m/s²"%[s.mass()/1000,f[3]],17,ICE)

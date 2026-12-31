@@ -182,18 +182,34 @@ func mobile_more(g):
  var groups=[
   ["探索与运输", [["开放铁路","network"],["三站联运","tour"]]],
   ["编组与挑战", [["自由编组","free_build"],["灾难挑战","risk"]]],
-  ["演练与追击", [["车厢救援","rescue"],["黑旗追击","drill"],["首领演练","bounty"]]]
+  ["演练与追击 · 独立练习", [["车厢救援","rescue"],["黑旗追击","drill"],["首领演练","bounty"]]]
  ]
  var xs=[98,500,902]
  for i in range(groups.size()):
   var x=xs[i]
   cut(g,x,230,340,380,Color("0d202c"),14,SLATE)
   g.text(x+24,270,groups[i][0],21,GOLD)
+  if i==2:g.text(x+24,292,"练习抢修与战斗，不消耗主线物资",14,DIM)
   var items=groups[i][1]
   for j in range(items.size()):
-   button(g,x+24,300+j*82,292,62,items[j][0],items[j][1])
+   button(g,x+24,312+j*82,292,62,items[j][0],items[j][1])
  g.text(98,690,"返回首页",17,DIM)
  button(g,1160,674,174,52,"返回","more",true)
+
+func mobile_controls(g):
+ # A stable action rail keeps the main three decisions visible on a phone.
+ # The larger targets also make the tutorial and free driving use one language.
+ var actions=[
+  ["牵引", "开始牵引" if not g.s.drive else "停止牵引", "0", "train", g.s.drive and g.s.supply(3)],
+  ["制板", "开炉制板" if not g.s.heat else "关炉停火", "1", "fire", g.s.heat and g.s.supply(1)],
+  ["冷却", "开泵降温" if not g.s.pump else "关泵省电", "2", "snow", g.s.pump and g.s.supply(2)]
+ ]
+ g.text(74,566,"点击调度设备",16,DIM)
+ for i in range(actions.size()):
+  var x=326+i*300
+  var item=actions[i]
+  var active=item[4]
+  button(g,x,524,268,68,item[1],item[2],active,item[3],18,MINT if active else SLATE)
 
 var pulse=0.
 func advance(g,delta):
