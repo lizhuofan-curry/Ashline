@@ -372,7 +372,9 @@ func report(g):
  elif rank:link(g,620,615,224,"接听电台","radio","signal")
  else:link(g,620,615,224,"新手试驾","learn","book")
  link(g,942,615,176,"返回主页","home","back")
- if g.note:g.mid(720,682,g.note,16,g.GOLD)
+ var achievement_note=g.achievement_notice()
+ if achievement_note:g.mid(720,682,achievement_note+"    /    "+g.achievements.summary(),16,g.GOLD)
+ elif g.note:g.mid(720,682,g.note+"    /    "+g.achievements.summary(),16,g.GOLD)
 func radio(g):
  cut(g,295,162,850,486,DARK,24,SLATE)
  icon(g,363,225,"signal",MINT,1.35)

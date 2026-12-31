@@ -13,6 +13,7 @@ const PALE=Color("c7d6df")
 const RED=Color("ff8e63")
 var mobile=OS.has_feature("android")
 var deck=preload("res://src/ui/deck.gd").new()
+var achievements=preload("res://src/core/achievements.gd").new()
 var phone=preload("res://src/ui/phone.gd").new()
 var font=SystemFont.new()
 var s=Sim.new()
@@ -127,6 +128,7 @@ func _ready():
   font.font_names=PackedStringArray(["PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Arial Unicode MS"])
   font.font_weight=550
  if FileAccess.file_exists(record_path):best.load(record_path)
+ achievements.open(record_path+".achievements")
  var saved_design=best.get_value("yard","blueprint",Sim.STOCK)
  if Sim.valid_design(saved_design):blueprint=saved_design
  s.setup(blueprint)
@@ -404,6 +406,9 @@ func result_physics_summary():
  if s.incident and s.m==0:parts.append("入桥 %.1f km/h"%(s.v*3.6))
  return " · ".join(parts)
 
+func achievement_notice():
+ return achievements.take_notice()
+
 func result_summary():
  var rank=s.medal()
  var title=["未送达","铜章","银章","金章"][rank]
@@ -426,6 +431,8 @@ func retry_preservation():
  return "本次重试保留当前编组、研究和已解锁路线。"
 
 func save_result():
+ if not testing:
+  achievements.record_result({"success":s.medal()>0,"rank":s.medal(),"peak":s.peak,"trips":s.trips,"incident":s.incident!=null})
  if s.medal()==0 or testing:return
  var name_key=s.record_key()
  var score=s.medal()*10000-s.t
@@ -612,6 +619,7 @@ func action(id):
   "copy_result":
    if panel=="result":
     DisplayServer.clipboard_set(result_summary())
+    if not testing:achievements.record_share()
     note="已复制本局行车记录"
   "load":
    if not challenge(DisplayServer.clipboard_get()):note="需要有效的 AS6、AS4 或 AS2 挑战码"
