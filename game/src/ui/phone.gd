@@ -7,9 +7,30 @@ var pending=[]
 var origin=Vector2.ZERO
 var pinch=0.
 var pinch_panel=""
+var duration=0.
+var detail=""
+var slide=0
+func clear_press():
+ pending=[]
+ duration=0.
+ detail=""
+ slide=0
+func device(g):
+ return pending and pending[2]=="" and g.photo.available(g) and pending[1] in ["0","1","2"]
+func advance(g,delta):
+ if not pending:return
+ if pending[2]!=g.panel:
+  cancel(g)
+  return
+ if not device(g) or slide or detail!="":return
+ duration+=delta
+ if duration>=.44:
+  detail=pending[1]
+  g.pulse()
+  g.queue_redraw()
 func cancel(g):
  first=-1
- pending=[]
+ clear_press()
  contacts.clear()
  pinch=0.
  pinch_panel=""
@@ -66,25 +87,41 @@ func capture(g,pos):
   return true
  return false
 
+func same_control(g,h,down):
+ if h[2]!=g.panel or h[1]!=down[1] or h[2]!=down[2]:return false
+ # World targets move slightly with the springs and the camera. Keep
+ # the separate, fixed dashboard switch distinct from the carriage.
+ if g.panel=="" and h[1] in ["0","1","2","3"]:
+  return (h[0].position.y>510)==(down[0].position.y>510)
+ return h==down
 func lift(g,pos):
  var down=pending
- pending=[]
+ var held=detail!=""
+ var direction=slide
+ clear_press()
  g.queue_redraw()
- if down[2]!=g.panel:return
+ if held or down[2]!=g.panel:return
  var point=unproject(g,pos)
- if point.distance_to(origin)>48 or not down[0].grow(15).has_point(point):return
+ if not down[0].grow(15).has_point(point):return
+ if direction:
+  if absf(point.y-origin.y)>33 or (point.x-origin.x)*direction<36:return
+ elif point.distance_to(origin)>48:return
  for h in g.hits:
-  if h[2]!=g.panel:continue
-  if h[0].has_point(point) and h[1]!=down[1]:return
+  if h[2]==g.panel and h[0].has_point(point) and h[1]!=down[1]:return
  for h in g.hits:
-  if h==down:
+  if same_control(g,h,down):
+   if direction:
+    var active=[g.s.drive,g.s.heat,g.s.pump][int(h[1])]
+    if active==(direction>0):return
    g.action(h[1])
    return
-
 func highlight(g):
- if pending and g.panel==pending[2] and pending in g.hits:
-  g.draw_rect(pending[0].grow(-3),Color(g.GOLD,.18))
-  g.draw_rect(pending[0].grow(-3),g.GOLD,false,3)
+ if not pending or detail!="":return
+ for h in g.hits:
+  if same_control(g,h,pending):
+   g.draw_rect(h[0].grow(-3),Color(g.GOLD,.18))
+   g.draw_rect(h[0].grow(-3),g.GOLD,false,3)
+   return
 
 func route(g,e):
  if e is InputEventScreenTouch:
@@ -97,10 +134,10 @@ func route(g,e):
    contacts[e.index]=e.position
    if contacts.size()>1:
     if pending:
-     pending=[]
+     clear_press()
      first=-1
      g.queue_redraw()
-    if contacts.size()==2 and g.panel in ["net_inside","net_map"]:
+    if contacts.size()==2 and (g.panel in ["net_inside","net_map"] or g.photo.available(g)):
      first=-1
      g.atlas.survey.down=false
      pinch_panel=g.panel
@@ -122,18 +159,28 @@ func route(g,e):
   click.position=match_pad(g,e.position) if e.pressed else e.position
   g.controls(click)
  elif e is InputEventScreenDrag and e.index in contacts:
+  var last=contacts[e.index]
   contacts[e.index]=e.position
   if pending:
-   if unproject(g,e.position).distance_to(origin)>48:
+   var diff=unproject(g,e.position)-origin
+   if device(g) and detail=="" and pending[0].position.y>510 and absf(diff.y)<33 and absf(diff.x)>=36:
+    slide=1 if diff.x>0 else -1
+    g.queue_redraw()
+    return
+   if diff.length()>48 or slide!=0:
     first=-1
-    pending=[]
+    clear_press()
     g.queue_redraw()
    return
   if contacts.size()==2 and first<0 and g.panel==pinch_panel:
    var points=contacts.values()
    var length=points[0].distance_to(points[1])
    if pinch>8 and length>8:
-    if g.panel=="net_inside":g.manifest.view.adjust(g,length/pinch)
+    if g.photo.available(g):
+     var center=unproject(g,(points[0]+points[1])*.5)
+     var shift=(unproject(g,e.position)-unproject(g,last))*.5
+     g.photo.magnify(g,center,length/pinch,shift.x)
+    elif g.panel=="net_inside":g.manifest.view.adjust(g,length/pinch)
     elif g.panel=="net_map" and not g.atlas.locked:
      var map=g.atlas.survey
      var pos=unproject(g,(points[0]+points[1])*.5)

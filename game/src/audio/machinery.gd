@@ -70,7 +70,8 @@ func mix(s,ride,gain,ambience,delta,freight=null,inside=false):
  var drive=s.on_grid() and s.drive and not (s.incident and s.incident.traction_cut(s,s.mass()))
  var wind=clampf((s.v+s.wind)/40.0,.22,1)
  var fire=s.incident!=null and s.incident.burning
- var levels=[.31 if drive else .04,ambience*wind*.54,ride.braking*.46,.23 if s.pump and s.supply(2) else 0.0,.5 if fire else 0.0]
+ var pump=clampf(ride.rpm/4.,0.,1.)
+ var levels=[.31 if drive else .04,ambience*wind*.54,ride.braking*.46,.23*pump,.5 if fire else .16*ride.embers]
  if freight!=null:
   levels[0]=.04+.31*clampf(freight.force/maxf(1,freight.mass)*1.5,0,1)
   levels[2]=minf(.49,ride.braking*.47)*minf(s.v/4,1.0)
@@ -81,7 +82,7 @@ func mix(s,ride,gain,ambience,delta,freight=null,inside=false):
   levels[1]*=.28
   levels[2]*=.48
   levels[4]=0.
- var pitch=[.73+s.v*.033,.72+.52*wind,.8+s.v*.014,1.0,1.0]
+ var pitch=[.73+s.v*.033,.72+.52*wind,.8+s.v*.014,.68+.4*pump,1.0]
  for i in range(5):
   var p=layers[i]
   var target=gain*levels[i]
@@ -111,8 +112,8 @@ var transients={}
 var voices=[]
 var cursor=0
 func attach_bank(parent):
- for key in ["lever","brake","shot","plate","break","load","guard","arc"]:
-  var duration={"lever":.17,"brake":.53,"shot":.58,"plate":.42,"break":.9,"load":.24,"guard":.31,"arc":.48}[key]
+ for key in ["lever","brake","shot","plate","break","load","guard","arc","joint","thunder"]:
+  var duration={"lever":.17,"brake":.53,"shot":.58,"plate":.42,"break":.9,"load":.24,"guard":.31,"arc":.48,"joint":.45,"thunder":1.82}[key]
   var size=roundi(duration*RATE)
   var data=PackedByteArray()
   data.resize(size*2)
@@ -135,6 +136,10 @@ func attach_bank(parent):
     "break":v=(.39*sin(w*48)+3*bass)*exp(-4*t)+.7*air*exp(-8*t)+n*exp(-38*fmod(t,.097))*exp(-5*t)
     "load":v=(.73*air+.4*sin(w*710))*latch+(.86*air+.43*sin(w*197))*exp(-46*absf(t-.137))
     "guard":v=(air+.4*sin(w*458)+.3*sin(w*1049))*exp(-14*t)
+    "joint":v=(.56*sin(w*102)+.35*sin(w*481)+.22*sin(w*1293))*exp(-18*t)+air*attack+.35*sin(w*77)*latch
+    "thunder":
+     var rumble=4.*bass+.23*sin(w*(39.-t*5.)+bass)
+     v=rumble*(.83+.16*sin(w*3.))*minf(1.,t*9.)*exp(-1.95*t)+air*.3*exp(-10*t)
     "arc":v=(.45*(n-air)+.36*sin(w*92+1.7*sin(w*65)))*exp(-5*t)*(.78+.22*sin(w*33))
    var env=clampf(minf(t,duration-t)*600,0,1)
    data.encode_s16(i*2,roundi(20900*env*tanh(v)))

@@ -87,6 +87,7 @@ func exit_practice():
  s=saved_train
  saved_train=null
  ride.reset(s)
+ photo.reset_cab()
  saved_atlas=null
  saved_yard=null
  if hunt:
@@ -108,6 +109,19 @@ var clock_time=0.0
 var volume=8
 var ambience=7
 var motion=true
+var vibration=false
+var pad_device=-1
+var last_pulse=-500
+func pulse():
+ if testing or not vibration:return
+ var now=Time.get_ticks_msec()
+ if now-last_pulse<110:return
+ last_pulse=now
+ if pad_active and pad_device in Input.get_connected_joypads():
+  Input.start_joy_vibration(pad_device,.36,.17,.065)
+ elif mobile and OS.get_name()=="Android":
+  Input.vibrate_handheld(32)
+
 var to_title=false
 var focus_item=0
 const Practice=preload("res://src/ui/practice.gd")
@@ -193,6 +207,7 @@ func _ready():
   machinery.attach(self)
   stage_audio.attach(self)
  ride.reset(s)
+ photo.reset_cab()
  if OS.is_debug_build() and "--travel-preview" in args:
   testing=true
   transient=true
@@ -332,6 +347,8 @@ func _notification(what):
   queue_redraw()
 func _process(delta):
  achievements.pump()
+ photo.advance(self,delta)
+ if mobile:phone.advance(self,delta)
  manifest.view.advance(self,delta)
  deck.advance(self,delta)
  if panel=="title" and motion:
@@ -340,12 +357,13 @@ func _process(delta):
  var collapsing=ride.collapse()
  if ride.update(minf(delta,.1),s) or collapsing:queue_redraw()
  var mix_gain=gain()
+ var tunnel=trackside.cover(s,s.x) if panel=="" else 0.
  if not testing:
   var inside=panel in ["net_inside","net_watch"]
-  machinery.mix(s,ride,mix_gain if live else 0.0,ambience*.1,delta,freight.f if panel in ["freight","net_inside","net_spur","net_watch"] else null,inside)
+  machinery.mix(s,ride,mix_gain if live else 0.0,ambience*.1*(1.-.88*tunnel),delta,freight.f if panel in ["freight","net_inside","net_spur","net_watch"] else null,inside)
   stage_audio.mix(self,delta,mix_gain)
  if live and mix_gain>0 and s.v>.25:
-  track.volume_linear=mix_gain*(.19 if panel in ["net_inside","net_watch"] else .36)
+  track.volume_linear=mix_gain*(.19 if panel in ["net_inside","net_watch"] else .36+.12*tunnel)
   track.pitch_scale=clampf(s.v/12.0,0.35,2.7)
   if not track.playing:track.play()
  elif track.playing:track.stop()
@@ -375,6 +393,10 @@ func _process(delta):
    var forces=s.forces()
    s.step()
    ride.step(s,forces)
+   if ride.strike and ride.joint>.12 and panel=="":
+    machinery.cue("joint",mix_gain*(.34+tunnel*.19)*ride.joint,.91+ride.joint*.12-tunnel*.24)
+   if s.m==1 and panel=="" and trackside.thunder(s.t,s.DT):
+    machinery.cue("thunder",mix_gain*ambience*.062*(1.-tunnel*.86))
    deck.tick(self)
    if s.incident and cue!=s.incident.cue:sound(5)
    if s.trips!=previous:
@@ -492,6 +514,7 @@ func restart(i,n=0,keep=false,order_id=0):
  s.setup(previous_design,classic)
  if order_id:s.enable_risk(order_id)
  ride.reset(s)
+ photo.reset_cab()
  to_title=false
  live=false
  held=false
@@ -622,6 +645,7 @@ func action(id):
   "retry":restart(s.m,s.variant,true)
   "next":restart((s.m+1)%3,0,false,s.incident.bulletin if s.incident else 0)
   "photo":photo.open(self)
+  "wide":photo.magnify(self,Vector2(720,390),.5)
   "hide":clean=not clean
   "meter":info=not info
   "sound":
@@ -672,8 +696,11 @@ func action(id):
    restart(s.m,z)
   "0","1","2":
    if s.on_grid() and s.reason=="":
+    var count=s.commands.size()
     s.command(int(id))
-    machinery.fx(1,gain())
+    if s.commands.size()>count:
+     pulse()
+     machinery.fx(1,gain())
   "3":
    if not s.lost and s.reason=="":show_panel("cut")
   _:
@@ -700,6 +727,7 @@ func controls(e):
  if e is InputEventJoypadButton and e.pressed:
   if not pad_active:nav.clear()
   pad_active=true
+  pad_device=e.device
   mouse_focus=false
   queue_redraw()
   var code=controller_key(e)
@@ -736,6 +764,14 @@ func controls(e):
   pad_active=false
   mouse_focus=true
   nav.clear()
+ if photo.available(self) and drag_id=="":
+  if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+   var at=get_global_transform_with_canvas().affine_inverse()*e.position
+   if at.y>116 and at.y<510:photo.magnify(self,at,1.14 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1./1.14)
+   return
+  if e is InputEventKey and e.pressed and e.keycode==KEY_0 and not (e.meta_pressed or e.ctrl_pressed or e.alt_pressed):
+   action("wide")
+   return
  if panel=="net_map" and not atlas.locked and atlas.survey.pointer(self,e):return
  var desk=freight.console
  if desk.dragging:
@@ -873,9 +909,11 @@ func pad(x,y,w,h,label,id,active=false,lit=null):
 func halo(x,y,r,color):
  for k in range(8,0,-1):
   draw_circle(Vector2(x,y),r*k/8,Color(color,0.07))
-func scenery(pos,travel,elapsed):
+var trackside=preload("res://src/world/trackside.gd").new()
+func scenery(pos,travel,elapsed,main_line=false):
  world.sample(s,pos,camp.a.step if on_run else -1,photo.light if panel=="photo" else 0)
  world.sky(self,pos,elapsed)
+ if main_line:trackside.horizon(self,pos,elapsed)
  world.viaduct(self,travel)
  var shade=[Color("334a65"),Color("0b2c3b"),Color("693930")][s.m]
  for j in range(5):
@@ -896,6 +934,7 @@ func scenery(pos,travel,elapsed):
    var next=Vector2(x+t*405,lerpf(y,dest,t)+30+180*t*(1-t))
    draw_line(prev,next,c,1.5,true)
    prev=next
+ if main_line:trackside.near(self,pos,elapsed)
  for j in range(10):
   var x=j*190-fposmod(travel*24,190.0)-190
   var c=Color("213342")
@@ -915,6 +954,8 @@ func scenery(pos,travel,elapsed):
   box(x,506,26,16,Color("35414c"))
   box(x+4,509,3,3,PALE)
   box(x+18,509,3,3,PALE)
+func car_shift(slot):
+ return ride.displacement(slot) if motion and ride.crash<0 and not (slot==0 and s.lost) else 0.
 func wheels(x,dist):
  box(x+10,447,294,11,INK)
  box(x+123,456,66,18,Color("182934"))
@@ -1029,7 +1070,7 @@ func render_frame():
  var travel=s.incident.odometer+offset if s.incident else pos
  var t=s.t/20.0+(phase if s.reason=="" else 0.0)
  photo.frame(self)
- scenery(pos,travel,t)
+ scenery(pos,travel,t,true)
  if s.incident:incident_scene(t)
  if ride.crash>=0:Cab.bridge(self)
  var slide=0.0
@@ -1043,16 +1084,22 @@ func render_frame():
   slide=maxf(0,travel-tail)*24
  for j in range(3):
   if (j!=0 or not s.lost) and (ride.crash<0 or ride.fall(j+1)<18):
-   box(322+350*j,426,82,10,INK)
-   box(342+350*j,428,45,4,Color("ad8f60"))
+   var dx=car_shift(j)
+   var gap=car_shift(j+1)-dx
+   var start=322+350*j+dx
+   box(start,426,82+gap,10,INK)
+   box(start+20,428,45+gap,4,Color("ad8f60"))
    for n in range(6):
-    box(355+350*j+n*4,424,3,14,Color("536270"))
+    box(start+33+gap*.5+n*4,424,3,14,Color("536270"))
    for n in range(10):
-    line(349+350*j+n*3,439+8*sin(n*PI/10),352+350*j+n*3,439+8*sin((n+1)*PI/10),INK,2.5)
+    var span=3.+gap*.1
+    line(start+27+n*span,439+8*sin(n*PI/10),start+27+(n+1)*span,439+8*sin((n+1)*PI/10),INK,2.5)
  for j in range(4):
-  if j!=0 or slide<400:car(s.order[j],37+350*j-(slide if j==0 else 0),tail if j==0 else travel,t,j)
+  var dx=car_shift(j)
+  if j!=0 or slide<400:car(s.order[j],37+350*j+dx-(slide if j==0 else 0),(tail if j==0 else travel)+dx/24.,t,j)
  if ride.braking>0 and motion and ride.crash<0:Cab.sparks(self,t)
- world.weather(self,travel,t)
+ trackside.atmosphere(self,pos)
+ world.weather(self,travel,t,trackside.cover(s,pos))
  draw_set_transform(Vector2.ZERO)
  if panel=="photo":
   photo.overlay(self)
@@ -1104,7 +1151,9 @@ func draw_hud():
   text(426,104,"远征  %d / 6    ·    %d 人    ·    口粮 %d    ·    燃料 %d    ·    零件 %d"%[camp.a.step+1,camp.living(),camp.a.food,camp.a.fuel,camp.a.parts],17,ICE)
  elif touring:
   text(437,104,"联运 %d / 3    ·    %s    ·    磨损 %d 级    ·    牵引效率 %.1f%%"%[s.m+1,"加急单" if rail.state.express else "标准单",s.wear,90-3.5*s.wear],17,ICE)
+ photo.transform(self)
  grid_overlay()
+ draw_set_transform(Vector2.ZERO)
  Driving.render(self,f,time)
  if info:
   box(36,114,370,128,Color(INK,.95))
@@ -1179,7 +1228,10 @@ func draw_popup():
     tips[2]="Y 控制熔炉，达标后关炉。"
     tips[3]="RB 控制水泵。冷却液达到 105°C 会停机。"
     tips[6]="方向键选择，A 确认，B 返回，Start 暂停行车。"
-  for i in range(tips.size()):text(408,265+42*i,tips[i],18,PALE)
+    tips.append("选中设备后按下右摇杆查看特写，再按一次回到全景。")
+  if not pad_active:
+   tips.append("双指缩放 · 长按看详情 · 下方开关右滑开、左滑关" if mobile else "车厢上滚轮缩放 · 0 全景 · 悬停看详情 · 开关右拖开、左拖关")
+  for i in range(tips.size()):text(408,260+37*i,tips[i],18,PALE)
   pad(404,552,188,46,"重开此局","retry",true)
   pad(826,552,188,46,"引擎与许可","licenses")
  elif panel=="share":
@@ -1310,7 +1362,7 @@ func grid_overlay():
  var power=s.on_grid()
  for k in range(3):
   if k==0 and s.lost:continue
-  var x=371+k*350
+  var x=371+k*350+.5*(car_shift(k)+car_shift(k+1))
   var offline=k<=s.tripped
   var col=RED if k==s.tripped or s.overload[k] else (ICE if power and not offline else PALE)
   box(x-11,416,22,19,INK)
@@ -1446,6 +1498,7 @@ func start_leg():
  trading.clear()
  s=rail.train()
  ride.reset(s)
+ photo.reset_cab()
  to_title=false
  phase=0
  warn=false
@@ -1914,13 +1967,13 @@ func load_prefs():
  for k in ["volume","ambience"]:
   var val=cfg.get_value("cab",k,get(k))
   if typeof(val)==TYPE_INT:set(k,clampi(val,0,10))
- for k in ["motion","mute","learned"]:
+ for k in ["motion","mute","learned","vibration"]:
   var val=cfg.get_value("cab",k,get(k))
   if typeof(val)==TYPE_BOOL:set(k,val)
 func save_prefs():
  if testing:return
  var cfg=ConfigFile.new()
- for k in ["volume","ambience","motion","mute","learned"]:cfg.set_value("cab",k,get(k))
+ for k in ["volume","ambience","motion","mute","learned","vibration"]:cfg.set_value("cab",k,get(k))
  prefs_error="" if cfg.save(record_path+".prefs")==OK else "设置保存失败"
  if gain()==0:
   sample.stop()
@@ -1958,6 +2011,10 @@ func cab_action(id):
    set(k,clampi(get(k)+(1 if id.ends_with("+") else -1),0,10))
    if k=="volume" and volume>0:mute=false
    save_prefs()
+  "vibration":
+   vibration=not vibration
+   save_prefs()
+   pulse()
   "motion":
    motion=not motion
    save_prefs()
@@ -1995,6 +2052,7 @@ func depart_camp():
  if not camp.can_leave() or camp_dirty:return
  s=camp.train()
  ride.reset(s)
+ photo.reset_cab()
  clean=false
  live=false
  phase=0

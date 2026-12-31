@@ -5,11 +5,11 @@
 <p align="center"><img src="docs/ride.gif" width="100%" alt="灰烬桥游戏实录：雪山列车在行驶中炼钢，工程师进入蓄电厢灭火并焊修"></p>
 
 <p align="center">
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.23.0/Ashline-0.23.0-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.23.0/Ashline-0.23.0-macOS.zip"><b>🍎 macOS</b></a>　│　
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.23.0/Ashline-0.23.0-Android.apk"><b>📱 Android APK</b></a>
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.24.0/Ashline-0.24.0-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.24.0/Ashline-0.24.0-macOS.zip"><b>🍎 macOS</b></a>　│　
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.24.0/Ashline-0.24.0-Android.apk"><b>📱 Android APK</b></a>
 </p>
-<p align="center">单人离线 · 简体中文 · Godot 4.8　/　电脑与手机同版　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.23.0">v0.23.0 下载与更新说明</a></p>
+<p align="center">单人离线 · 简体中文 · Godot 4.8　/　电脑与手机同版　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.24.0">v0.24.0 下载与更新说明</a></p>
 
 > Windows 请完整解压，保留同一目录下的 `Ashline.exe` 和 `Ashline.pck`。macOS 提供 Apple Silicon 与 Intel 通用包，采用本地临时签名，未经 Apple 公证。Android 提供 ARM64 和 ARMv7 调试签名 APK。三端使用同一份游戏代码，存档各自保存在本机。
 
@@ -17,7 +17,14 @@
 
 你开着一列移动钢厂，赶在风暴前给北境送货。机车、熔炉和水泵共用一组电池。开炉太早，列车未必爬得上坡。关炉太晚，最后一段只能靠惯性滑过去。要是开得太快，你可能已经过桥了，订单还差两块。
 
-![行驶中制板，熔炉占用 540 kW，牵引只剩 460 kW](docs/screens/forge.png)
+![旧站上有人举灯，熔炉用去 540 kW，留给牵引的还剩 460 kW](docs/screens/crossing.png)
+
+**钢板够了，别忘了关炉。** 车厢拉紧时听一听桥缝的敲击声。到了断脊岭，车头钻进隧道，风声渐弱，灯光沿着铆钉扫过。想靠近看，就在车厢上滚动滚轮、双指缩放，或按下手柄右摇杆。
+
+<table>
+<tr><td width="50%"><img src="docs/screens/gallery.png" alt="断脊岭夜行，机车驶过暖色隧道灯"></td><td><img src="docs/screens/touch_zoom.png" alt="触屏双指放大列车，长按熔炉查看产能和功率"></td></tr>
+<tr><td><strong>断脊岭</strong>　344 米处要交验 6 块钢板。入隧道后看一眼剩余电量，还要爬最后一段坡。</td><td><strong>想看，不想开炉？</strong>　长按设备查看功率，松手就收起。下方开关右滑开启，左滑关闭。</td></tr>
+</table>
 
 **第一趟，试试保住尾厢。** 进「新手试驾」发车，等金色角标亮起，点熔炉或按 2。做满 10 块再点一次。两个操作点都会停表。第二趟选「开始驾驶」，自己把握时机，保住尾厢并带 **14 块** 到站就能拿金章。
 
@@ -27,7 +34,7 @@
 <tr><td width="50%"><img src="docs/screens/radio.png" alt="沿线电台收到两封急电"></td><td width="50%"><img src="docs/screens/repair.png" alt="蓄电厢着火，乘员正在进行抢修"></td></tr>
 <tr><td><strong>接听急电</strong><br>普通单局交货成功后，选一封急电。去扑救尾厢，或者拦截正在追击货运队的黑旗列车。</td><td><strong>走进车厢</strong><br>把机械师派到火场，先灭火，再修理。两项任务都能反复练习，不消耗远征存档里的物资。</td></tr>
 <tr><td><img src="docs/screens/title.png" alt="像素字标和四块铁路站牌"></td><td><img src="docs/screens/phone_tutorial.png" alt="横屏试驾，点火开关与计时暂停提示"></td></tr>
-<tr><td><strong>挑一条长线</strong><br>「更多玩法」里可以自己编组、接三站联运，或带着乘员踏上六段生存远征。</td><td><strong>横屏操作</strong><br>直接点车厢开关设备，双指缩放车内或地图。底部仪表显示车速、货量、里程和电量。</td></tr>
+<tr><td><strong>挑一条长线</strong><br>「更多玩法」里可以自己编组、接三站联运，或带着乘员踏上六段生存远征。</td><td><strong>横屏操作</strong><br>直接点车厢开关设备，双指缩放列车、车内或地图。底部仪表显示车速、货量、里程和电量。</td></tr>
 </table>
 
 ### 灭火、抢修，还是先击退追兵？
@@ -39,7 +46,7 @@
 <tr><td><strong>差了几块？</strong><br>结算页会显示失败原因和下一次该改的操作。点「再跑一次」保留本局编组与路况。</td><td><strong>想挑战满分？</strong><br>在「更多玩法 → 成就手册」查看六个目标。试驾不计分，成就记录保存在本机。</td></tr>
 </table>
 
-> 顶部动图为早期版本实录。其余画面来自 v0.23.0 的 Godot 运行截图，其中手机界面为 Mac 上的触控模拟。
+> 顶部动图为早期版本实录。旧站、隧道和熔炉放大图来自 v0.24.0 实际运行，其余截图来自 v0.23.0。手机界面在 Mac 上用触控事件和 Android 字体模拟。
 
 ## <img src="docs/icons/fire.svg" width="28" alt=""> 这趟能赢朋友几秒？
 
@@ -63,14 +70,16 @@
 | --- | --- | --- | --- |
 | 试驾 | 空格发车，2 开关熔炉 | 按 A 跟随焦点 | 点亮起的车厢或开关 |
 | 独立驾驶 | 空格发车或暂停 | Start | 右下角开关 |
-| 牵引、熔炉、水泵 | 1、2、3 或拖动开关 | X、Y、RB | 点车厢或开关 |
+| 牵引、熔炉、水泵 | 1、2、3 或拖动开关 | X、Y、RB | 点车厢或开关，也可向右滑开、向左滑关 |
+| 驾驶镜头 | 在车厢上用滚轮，0 复位 | 选中设备，按下右摇杆切换特写 | 双指缩放，点「回到全景」复位 |
+| 设备详情 | 鼠标悬停 | 工具 → 详细仪表 | 长按机车、熔炉或水泵 |
 | 驾驶工具 | 点击右上角工具 | LB | 右上角工具 |
 | 选择与确认 | 方向键、回车，面板可用 Tab | 十字键、A | 松手确认，滑开取消 |
 | 返回 | Esc | B | 系统返回键 |
 | 乘员调度 | Tab 切换乘员，数字选车厢 | 十字键选人和车厢，A 确认 | 先选乘员，再选车厢 |
 | 追击战 | Q 换目标、J 开火、K 拦截 | Y 换目标、X 开火、RB 拦截 | 画面下方的战斗按钮 |
 
-「系统设置」可减少动态效果。「工具 → 行车摄影」可切换光照和车厢特写。电脑上按 P 保存 PNG，手机上点「纯净取景」再用系统截图，轻触画面恢复按钮。
+独立驾驶可缩放，试驾固定全景，方便找开关。「系统设置」可减少动态效果、开启手机触感或手柄振动。「工具 → 行车摄影」可切换光照和车厢特写。电脑上按 P 保存 PNG，手机上点「纯净取景」再用系统截图，轻触画面恢复按钮。
 
 ![行车摄影中的深夜熔炉特写](docs/screens/touch_photo.png)
 
@@ -81,14 +90,14 @@
 
 ```sh
 # macOS 或 Linux，可通过 GODOT 环境变量指定可执行文件
-tools/test.sh experience phone parity
+tools/test.sh experience phone parity trackside
 tools/test.sh
 
 # 单独运行跨端测试
 godot --headless --path game --script res://tests/parity.gd
 ```
 
-[版本说明与构建步骤](docs/v0.23.0.md) · [物理模拟](game/src/train/sim.gd) · [驾驶提示](game/src/ui/driving.gd) · [练习引导](game/src/ui/practice.gd) · [手柄焦点](game/src/ui/navigation.gd) · [触控转接](game/src/ui/phone.gd) · [回归测试](game/tests)
+[版本说明与构建步骤](docs/v0.24.0.md) · [物理模拟](game/src/train/sim.gd) · [驾驶提示](game/src/ui/driving.gd) · [练习引导](game/src/ui/practice.gd) · [手柄焦点](game/src/ui/navigation.gd) · [触控转接](game/src/ui/phone.gd) · [回归测试](game/tests)
 
 </details>
 

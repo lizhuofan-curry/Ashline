@@ -98,10 +98,12 @@ static func dialog(g):
    g.text(997,y+47,"%d%%"%(level*10),22,FADED)
   ui.button(g,346,top+342,356,82,"声音    /    "+("静音" if g.mute else "开启"),"sound")
   ui.button(g,732,top+342,362,82,"减少动态效果    /    "+("关闭" if g.motion else "开启"),"motion")
-  if g.mobile:g.text(354,top+491,"横屏触控    /    系统返回键",21,FADED)
+  if g.mobile:ui.button(g,346,top+447,356,82,"触感反馈    /    "+("开启" if g.vibration else "关闭"),"vibration")
   else:ui.button(g,346,top+447,356,82,g.control_label("窗口与全屏    F11"),"screen")
   ui.button(g,732,top+447,362,82,"引擎与许可","licenses")
-  g.text(350,top+603,g.prefs_error if g.prefs_error else "减少震屏、飞溅与车厢晃动",20,FADED)
+  if not g.mobile:ui.button(g,346,top+560,356,76,"手柄振动    /    "+("开启" if g.vibration else "关闭"),"vibration")
+  if g.prefs_error:g.text(364,top+551,g.prefs_error,18,g.RED)
+  elif g.mobile:g.text(350,top+603,"长按查看设备，双指缩放列车",20,FADED)
   ui.button(g,828,top+560,266,76,"返回","cab_back",true,"back",24)
  elif g.panel=="pause":
   g.text(349,top+167,g.s.route[0]+"    /    "+("B 返回驾驶台" if g.pad_active else ("计时已暂停" if g.mobile else "空格或 Esc 返回驾驶台")),22,FADED)
@@ -116,11 +118,15 @@ static func dialog(g):
   ui.button(g,346,top+300,356,88,"取消","cab_back",true,"back",24)
   ui.button(g,732,top+300,362,88,"返回主菜单" if home else "退出游戏","home" if home else "quit_game",false,"exit",24)
 static func sparks(g,t):
- for j in range(40):
-  var u=fposmod(j*.713+t*2.7,1.0)
-  var x=1340-(j%2)*180-u*(60+j%5*9)
-  var y=492-(j%6+1)*11*u*(1-u)
-  g.line(x,y,x+5,y+1,Color(BRASS,1-u),1.6)
+ # Friction power Fv controls spray density. Particles shed at ground speed.
+ var watts=g.ride.braking*g.s.mass()*g.s.v
+ var density=clampf(watts/2300000.,0.,1.)
+ for j in range(roundi(40*density)):
+  var flight=.19+(j%5)*.038
+  var u=fposmod(j*.713+t/flight,1.0)
+  var x=1362-(j%2)*183-u*flight*g.s.v*24.
+  var y=493-.5*9.81*24.*flight*flight*u*(1.-u)
+  g.line(x,y,x+2+g.s.v*.32,y+1,Color(BRASS,1-u),1.6)
 static func bridge(g):
  var t=g.ride.crash
  # The broken span splits into four hinged segments; ballast flies independently.

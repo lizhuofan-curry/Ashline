@@ -50,24 +50,30 @@ static func render(g,f,seconds):
  if not g.clean or notice[1]==g.RED:
   cut(g,421,134,580,62,Color(DARK,.91),11)
   g.mid(711,174,notice[0],23,notice[1])
+ if g.photo.available(g) and maxf(g.photo.cab,g.photo.target)>1.001:
+  button(g,1206,127,193,72,"回到全景","wide",false,"",23)
  var power=loads(f)
  for i in range(4):
   var car=s.order[i]
   var cx=196+350*i
-  var rect=Rect2(cx-160,287,320,209)
+  var rect=g.photo.project(Rect2(cx-160+g.car_shift(i),287,320,209))
   if i==0 and s.lost:
    if not g.clean:caption(g,cx,g.Sim.CAR[car]+"已脱离")
    continue
   var id=[3,1,2,0][car]
   var hover=not g.mobile and g.mouse_focus and g.panel=="" and rect.has_point(g.get_local_mouse_position())
-  if car!=0 or (i==0 and not g.on_run):
+  if rect.has_area() and (car!=0 or (i==0 and not g.on_run)):
    g.hits.append([rect,str(id),g.panel])
-  if hover:
-   g.draw_rect(rect,Color(GOLD,.75),false,3)
+  if hover or (g.mobile and g.phone.detail==str(id) and g.panel==""):
+   if rect.has_area():g.draw_rect(rect,Color(GOLD,.75),false,3)
    var desc=[g.Sim.GEAR[s.gear[0]],"每块用时 %.2f 秒"%(600.0/(s.furnace_kw()*.68)),"冷却液 105°C 停机","关闭牵引，靠惯性滑行"][car]
    if g.on_run and car==0:desc="生活舱   /   已改建 %d 处"%g.camp.a.rooms.size()
-   cut(g,cx-155,250,310,34,DARK)
-   g.mid(cx,274,desc,18,GOLD)
+   if car==3:desc="牵引  %.0f kW    /    %+.2f m/s²"%[power[0],f[3]]
+   if car==2:desc="冷却液  %.1f°C    /    105°C 停机"%s.temp
+   if car==1:desc="制板  %.2f 秒/块    /    %.0f kW"%[600./(s.furnace_kw()*.68),power[1]]
+   var tip=clampf(rect.get_center().x if rect.has_area() else cx,201.,1239.)
+   cut(g,tip-182,241,364,44,DARK,8,SLATE)
+   g.mid(tip,270,desc,20,GOLD)
   if g.clean and not hover:continue
   if car==0:
    if g.on_run:caption(g,cx,"生活舱    %d 人"%g.camp.living())
@@ -107,4 +113,6 @@ static func switch(g,cx,id,switched,active,status):
  if g.pad_active:key(g,x+237,y+28,["X","Y","RB"][id])
  elif not g.mobile:key(g,x+237,y+28,str(id+1))
  g.box(x+218,y+55,40,14,DARK)
- g.box(x+(238 if switched else 220),y+52,18,20,color if switched else Color("617784"))
+ var sliding=g.mobile and g.phone.slide!=0 and g.phone.pending and g.phone.pending[1]==str(id)
+ var right=g.phone.slide>0 if sliding else switched
+ g.box(x+(238 if right else 220),y+52,18,20,GOLD if sliding else (color if switched else Color("617784")))

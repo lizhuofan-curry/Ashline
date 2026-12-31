@@ -80,7 +80,8 @@ func sky(g,pos,t):
   var y=139+fposmod(i*73,270)
   var c=[Color("b6cff1"),Color("a3d7dc"),Color("ec9a58")][g.s.m]
   glow(g,x,y,306,24+i%4*11,Color(c,(.07+storm*.16)*(1.0-dark*.58)))
-func weather(g,travel,t):
+func weather(g,travel,t,shelter=0.):
+ if shelter>=1.:return
  if not g.motion:t=0.0
  var m=g.s.m
  var vel=[92.0,498.0,-49.0][m]
@@ -91,7 +92,7 @@ func weather(g,travel,t):
   var wave=sin(i*134.3+t*1.9)
   var x=fposmod(37.69*i*i+111*i-(travel+t*g.s.wind)*flow+(0 if m==1 else wave*17),1490)-25
   var y=fposmod(i*179.12+t*vel*depth,840)-10
-  var alpha=(.24+.33*depth)*(.7+.32*storm)
+  var alpha=(.24+.33*depth)*(.7+.32*storm)*(1.-shelter)
   if m==1:
    var dx=flow*(g.s.v+g.s.wind)*.041
    g.line(x,y,x+dx,y-vel*depth*.041,Color(.77,.9,1,alpha*.76),.92*depth)
@@ -101,7 +102,7 @@ func weather(g,travel,t):
     g.line(x,sy,x+3,sy+2,Color(.72,.92,1,alpha*(1-age)),1.5)
   elif m==0:
    g.draw_circle(Vector2(x,y),1.66*depth,Color(.94,.98,1,alpha))
-   if i%4==0:g.line(x,y,x+depth*5,y-depth*2,Color(.94,.98,1,alpha*.8),1.4)
+   if i%4==0:g.line(x,y,x+depth*(3+g.s.v*.25),y-depth*2,Color(.94,.98,1,alpha*.8),1.4)
   else:
    g.line(x,y,x+depth*6,y+depth*2,Color(1,.68,.28,alpha),1.9)
    if i%6==0:glow(g,x,y,13,7,Color(1,.36,.05,alpha))

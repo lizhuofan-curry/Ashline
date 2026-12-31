@@ -87,6 +87,7 @@ func act(g,id):
    g.sound(0)
   elif id=="heat_lesson" and stage in [IGNITE,SHUT]:
    g.s.command(1)
+   g.pulse()
    g.machinery.fx(1,g.gain())
    stage=FORGE if stage==IGNITE else COAST
    g.sound(1)

@@ -57,7 +57,15 @@ ditto -c -k --keepParent Mac/Ashline.app "$name-macOS.zip"
 "$bt/zipalign" -c -P 16 4 "$name-Android.apk"
 "$bt/aapt" dump badging "$name-Android.apk" > badging.txt
 grep -F "versionName='$version'" badging.txt
-grep -F "native-code:" badging.txt
+code=$(sed -n 's/^version\/code=//p' "$repo/game/export_presets.cfg")
+grep -Fq "versionCode='$code'" badging.txt
+grep -F "native-code:" badging.txt | grep -F arm64-v8a | grep -F armeabi-v7a
+"$bt/aapt" dump permissions "$name-Android.apk" > permissions.txt
+grep -F 'android.permission.VIBRATE' permissions.txt
+if grep -F 'android.permission.INTERNET' permissions.txt; then
+  echo "Offline playtest must not request network access" >&2
+  exit 1
+fi
 if [ -n "${ASHLINE_PREVIOUS_APK:-}" ]; then
   "$bt/apksigner" verify --print-certs "$ASHLINE_PREVIOUS_APK" > previous.txt
   diff <(grep 'certificate SHA-256 digest:' previous.txt) <(grep 'certificate SHA-256 digest:' certificate.txt)

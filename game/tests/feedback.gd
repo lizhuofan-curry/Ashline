@@ -31,7 +31,7 @@ func run():
  spawn()
  var audio=g.machinery
  audio.attach(g)
- verify(audio.voices.size()==8 and audio.transients.size()==8,"voice bank")
+ verify(audio.voices.size()==8 and audio.transients.size()==10 and audio.transients.has("joint") and audio.transients.has("thunder"),"voice bank")
  for key in audio.transients:
   var peak=0
   var data=audio.transients[key].data

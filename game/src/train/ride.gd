@@ -6,6 +6,46 @@ var speed=PackedFloat64Array()
 var load_shift=0.0
 var braking=0.0
 var acceleration=0.0
+# Three independent draft springs, SI units. Cosmetic response only. Approximate
+# the throttle, aerodynamic drag and emergency brake as forces at the locomotive.
+const K=1600000.0
+const SPAN=380.0/24.0
+var stretch=[0.,0.,0.]
+var rate=[0.,0.,0.]
+var previous_distance=0.
+var joint=0.
+var strike=false
+func tonnes(s,car):
+ if car==3:return float(s.CAR_MASS[3])
+ return s.CAR_MASS[car]+s.WEIGHT[s.gear[car]]+(s.habitat_kg*.001 if car==0 else 0.)
+func draft(s,f,distance):
+ var total=s.mass()
+ var rear=0.
+ for i in range(3):
+  if i==0 and s.lost:
+   stretch[i]=0.
+   rate[i]=0.
+   continue
+  rear+=1000.*tonnes(s,s.order[i])
+  var load=rear*(f[3]+(f[7]+f[8])/total)
+  var reduced=rear*(total-rear)/total
+  var damping=1.4*sqrt(K*reduced)
+  for n in range(5):
+   rate[i]+=(load-K*stretch[i]-damping*rate[i])*(s.DT/5.)/reduced
+   stretch[i]+=rate[i]*(s.DT/5.)
+   if absf(stretch[i])>.08:
+    stretch[i]=clampf(stretch[i],-.08,.08)
+    rate[i]=0.
+ # The leading wheel at x=1362 crosses a 380 px girder seam.
+ var axle=1362./24.
+ strike=distance>previous_distance and floori((distance+axle)/SPAN)>floori((previous_distance+axle)/SPAN)
+ previous_distance=distance
+ joint=clampf(s.v/16.,0.,1.) if strike else joint*exp(-s.DT/.095)
+func displacement(slot):
+ var shift=0.
+ for i in range(slot,3):shift-=stretch[i]
+ return shift*56. # Exaggerate the small draft travel at game resolution.
+
 var toggles=[0.0,0.0,1.0]
 var crash=-1.0
 var debris=[]
@@ -19,6 +59,11 @@ func reset(train):
  shaft=0.0
  z.fill(0.0)
  speed.fill(0.0)
+ stretch.fill(0.)
+ rate.fill(0.)
+ joint=0.
+ strike=false
+ previous_distance=train.incident.odometer if train.incident else train.x
  load_shift=0.0
  braking=0.0
  acceleration=0.0
@@ -31,14 +76,16 @@ func step(s,f):
  braking=s.incident.braking(s,s.mass())/s.mass() if s.incident else 0.0
  load_shift=lerpf(load_shift,-acceleration*1.7,0.32)
  var distance=s.incident.odometer if s.incident else s.x
+ draft(s,f,distance)
  for i in range(8):
   var wagon=i>>1
   var car=s.order[wagon]
   var pos=distance-((3-wagon)*350+(1-i%2)*183)/24.0
-  var omega=10.0*sqrt(50.0/(s.CAR_MASS[car]+(s.WEIGHT[s.gear[car]] if car!=3 else 0)))
+  var omega=10.0*sqrt(50.0/tonnes(s,car))
   var amplitude=minf(1.55,s.v/12.0)
   var rail=amplitude*(.58*sin(pos*0.83)+.32*sin(pos*1.93)+.19*sin(pos*.31))
   if floori(pos/6.0)!=floori((pos-s.v*.05)/6.0):speed[i]-=8.0*amplitude
+  if strike and i==7:speed[i]-=14.*joint
   var target=rail+load_shift*(1.0 if i%2 else -1.0)
   # Semi-implicit integration of z'' + 2 ζ ω z' + ω² (z - target) = 0.
   for sub in range(4):

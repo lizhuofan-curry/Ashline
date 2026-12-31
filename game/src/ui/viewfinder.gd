@@ -47,10 +47,49 @@ func key(g,k):
    if DirAccess.make_dir_recursive_absolute(target)!=OK or OS.shell_open(target)!=OK:
     message="无法打开照片目录"
  g.queue_redraw()
+# The driving camera and photo mode never share a target. Scale the world
+# around a world-space anchor under the pointer, keeping the rail at y=495.
+var cab=1.
+var target=1.
+var left=0.
+var goal=0.
+func reset_cab():
+ cab=1.
+ target=1.
+ left=0.
+ goal=0.
+func available(g):
+ return g.panel=="" and not g.deck.stage and not g.ride.collapse()
+func magnify(g,point,ratio,pan=0.):
+ if not available(g):return
+ var anchor=(point.x-pan-goal)/target
+ target=clampf(target*ratio,1.,1.65)
+ if target<1.015:target=1.
+ goal=clampf(point.x-anchor*target,1440.*(1.-target),0.)
+ if not g.motion:
+  cab=target
+  left=goal
+ g.queue_redraw()
+func advance(g,delta):
+ if not available(g) or (cab==target and left==goal):return
+ if g.phone.pending:return
+ var weight=1.-exp(-16.*delta) if g.motion else 1.
+ cab=lerpf(cab,target,weight)
+ left=lerpf(left,goal,weight)
+ if absf(cab-target)<.0005 and absf(left-goal)<.4:
+  cab=target
+  left=goal
+ g.queue_redraw()
+func project(rect):
+ return Rect2(origin+zoom*rect.position,zoom*rect.size).intersection(Rect2(0,207,1440,299))
 func frame(g):
  zoom=2.92 if g.panel=="photo" and focus else 1.0
  origin=Vector2.ZERO
- if zoom>1:
+ if available(g):
+  zoom=cab
+  var bump=-g.ride.joint*1.8 if g.motion else 0.
+  origin=Vector2(left,495.*(1.-zoom)+bump)
+ elif zoom>1:
   var cx=clampf(195.5+350*(focus-1),720/zoom,1440-720/zoom)
   origin=Vector2(720,405)-Vector2(cx,377)*zoom
  transform(g)

@@ -96,6 +96,10 @@ func shortcut(g,button):
  sync(g)
  var mappings={}
  if g.panel=="" and not g.deck.stage:
+  if button==JOY_BUTTON_RIGHT_STICK:
+   var slot=g.s.order.find([3,1,2,0][int(selected)]) if selected in ["0","1","2","3"] else g.s.order.find(1)
+   g.photo.magnify(g,Vector2(196+350*slot,380),.5 if g.photo.target>1. else 1.5)
+   return true
   mappings={JOY_BUTTON_X:"0",JOY_BUTTON_Y:"1",JOY_BUTTON_RIGHT_SHOULDER:"2",JOY_BUTTON_LEFT_SHOULDER:"tools",JOY_BUTTON_START:"go"}
  elif g.panel in ["freight","net_spur"]:
   mappings={JOY_BUTTON_X:"fire",JOY_BUTTON_Y:"cycle",JOY_BUTTON_RIGHT_SHOULDER:"guard",JOY_BUTTON_START:"go"}

@@ -23,6 +23,7 @@ static func hardware(g,x,dist):
   g.draw_circle(joint,5.5,IRON)
   g.draw_circle(joint,3.2,BRASS)
 static func furnace(g,x,t):
+ if not g.motion:t=0.
  var powered=g.s.heat and g.s.supply(1)
  var level=g.ride.embers
  if not powered and level<.012:return
@@ -59,9 +60,10 @@ static func coolant(g,x,t):
  var active=g.s.pump and g.s.supply(2)
  for j in range(2):
   var tx=x+104+j*108
-  if active:
-   g.world.glow(g,tx,394,78,85,Color(.18,.86,1,.38))
-   for k in range(14):
+  var spin=clampf(g.ride.rpm/4.,0.,1.)
+  if active or spin>.01:
+   g.world.glow(g,tx,394,78,85,Color(.18,.86,1,.12+.32*spin))
+   for k in range(14 if g.motion else 0):
     var at=Vector2(tx+sin(k*6.7+t*3)*24,411-fposmod(t*39+k*14.3,43))
     g.draw_circle(at,1.2+(k%3)*.52,Color("c4ffff"))
   var at=Vector2(tx,422)
