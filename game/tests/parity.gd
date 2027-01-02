@@ -114,7 +114,7 @@ func run():
  press(KEY_ENTER)
  verify(g.deck.more,"learned starts on solo")
  var menu=g.deck.tabs(g)
- verify(menu.size()==12,"ten modes plus gallery and back")
+ verify(menu.size()==13 and menu[0][1]=="story","campaign plus ten modes, gallery and back")
  await click("medals")
  await draw_frame()
  verify(g.panel=="medals" and g.deck.medal_art.size()==6,"gallery textures")

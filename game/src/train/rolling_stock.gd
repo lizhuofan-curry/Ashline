@@ -115,6 +115,14 @@ static func person(g,x,y,id,t,walking,face,work):
  if work and id==2:
   g.draw_line(hand,hand+Vector2(4*face,-5),Color("c2cac7"),2)
 static func crew(g,x,car,t):
+ if g.story.active:
+  if car==0:
+   person(g,x+85,433,3,t,0.,1,1.)
+   if g.story.a.pick==0 and g.story.step()<2:
+    person(g,x+187,433,1,t,0.,-1,0.)
+    person(g,x+224,433,4,t,0.,-1,0.)
+  elif car==1:person(g,x+65,433,2,t,0.,1,1. if g.s.heat else 0.)
+  return
  if not g.on_run:return
  var hp=g.camp.a.hp
  for id in range(5):

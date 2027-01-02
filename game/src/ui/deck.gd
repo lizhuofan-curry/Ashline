@@ -16,7 +16,8 @@ func tools(g):
  var groups=[
   ["驾驶辅助",["驾驶手册","manual"],["收起仪表" if g.info else "详细仪表","meter"],["开启声音" if g.mute else "关闭声音","sound"]],
   ["行车记录",["行车摄影","photo"]]]
- if g.touring or g.on_run:
+ if g.story.active:groups.append(["剧情战役",["同行手记","story_book"],["返回整备","leave_ask"]])
+ elif g.touring or g.on_run:
   groups.append(["行程",["回营" if g.on_run else "回站","leave_ask"]])
  else:
   groups[1].append(["离线挑战码","share"])
@@ -106,9 +107,9 @@ func tick(g):
 
 const PRIMARY=[["新手试驾","learn","book"],["开始驾驶","cab_start","train"],["更多玩法","more","junction"],["系统设置","settings","settings"],["退出游戏","quit_ask","exit"]]
 const GROUPS=[
- ["探索与运输",["生存远征","survival","带着乘员和口粮走完六站"],["开放铁路","network","选路线，沿途接单补给"],["三站联运","tour","连续送货，进站修车"],["灾难调度","risk","应对限速、积雪和事故"]],
+ ["探索与运输",["剧情战役","story","白塔来电 · 三章，三种结局"],["生存远征","survival","带着乘员和口粮走完六站"],["开放铁路","network","选路线，沿途接单补给"],["三站联运","tour","连续送货，进站修车"]],
  ["整备与记录",["自由编组","free_build","自己编排货车，练习进站"],["车库整备","yard","调整交付列车的车厢与设备"],["列车改装","lab","研究装备，搭配改装方案"],["成就手册","medals","查看已解锁的勋章与目标"]],
- ["抢修与战斗练习",["车厢救援","rescue","派乘员灭火，修复车厢"],["黑旗追击","drill","瞄准追兵，保护货车"],["首领挑战","bounty","选择对手，击破弱点"]]]
+ ["险情与练习",["灾难调度","risk","应对限速、积雪和事故"],["车厢救援","rescue","练习灭火和抢修，不消耗存档物资"],["黑旗追击","drill","练习瞄准和拦截，保护货车"],["首领挑战","bounty","选择对手，练习击破弱点"]]]
 func tabs(g):
  if not more:return PRIMARY.slice(0,4) if g.mobile else PRIMARY
  var list=[]
@@ -158,7 +159,7 @@ func home(g):
  if not g.mobile:
   icon(g,93,750,"exit",GOLD if focus==4 else DIM)
   g.text(120,757,"退出游戏",20,GOLD if focus==4 else DIM)
- var hints=["跟随提示，练习发车、开炉和交付","独立调配电力，挑战金章","探索铁路、改装列车或练习战斗","调整音量、画面与动态效果","保留成绩并退出游戏"]
+ var hints=["跟随提示，练习发车、开炉和交付","独立调配电力，挑战金章","收听白塔来电，探索铁路或练习战斗","调整音量、画面与动态效果","保留成绩并退出游戏"]
  g.text(522 if not g.mobile else 77,756,hints[focus],21,MINT)
  g.text(1165,756,"ASHLINE   /   "+str(ProjectSettings.get_setting("application/config/version")),18,DIM)
 
@@ -184,7 +185,6 @@ func timetable(g):
    g.text(x+34,y+80,item[2],20,DIM)
    icon(g,x+351,y+38,"arrow",GOLD if active else DIM)
    n+=1
- g.text(952,650,"独立练习，不消耗存档物资",21,MINT)
  button(g,1127,78,202,80,"返回","more",n==g.focus_item and not g.mouse_focus,"back",24)
 
 var medal_art={}

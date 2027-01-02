@@ -8,6 +8,10 @@ var boxes={}
 var keyboard=false
 const DIRECTIONS={KEY_LEFT:Vector2.LEFT,KEY_RIGHT:Vector2.RIGHT,KEY_UP:Vector2.UP,KEY_DOWN:Vector2.DOWN}
 const DEFAULTS={
+ "story_call":["story_pick0"],"story_ready":["story_drive"],"story_report":["story_next"],
+ "story_end":["story_book"],"story_book":["story_back"],"story_fail":["retry"],
+ "story_leave":["story_back"],"story_write":["story_save"],"story_damaged":["story_back"],
+ "story_confirm":["story_back"],"story_abandon":["story_back"],
  "":["heat_lesson","breaker","go"],"result":["cab_start","retry"],
  "settings":["cab_back"],"pause":["cab_back"],"home_ask":["cab_back"],
  "quit_ask":["cab_back"],"cut":["back"],"radio":["repair_call"],

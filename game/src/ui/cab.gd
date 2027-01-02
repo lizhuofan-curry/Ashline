@@ -113,7 +113,7 @@ static func dialog(g):
   ui.button(g,732,top+316,362,84,"主菜单","home_ask",false,"menu",25)
  else:
   var home=g.panel=="home_ask"
-  var hint=("本段行驶进度会丢失，已保存的车站进度保留。" if g.touring or g.on_run else "本趟行车将结束，已获得的成绩保留。") if home else "单局成绩和最近的车站存档会保留。"
+  var hint=("本段行驶进度会丢失，已保存的车站进度保留。" if g.touring or g.on_run or g.story.active else "本趟行车将结束，已获得的成绩保留。") if home else "单局成绩和最近的车站存档会保留。"
   g.mid(720,top+216,hint,23,FADED)
   ui.button(g,346,top+300,356,88,"取消","cab_back",true,"back",24)
   ui.button(g,732,top+300,362,88,"返回主菜单" if home else "退出游戏","home" if home else "quit_game",false,"exit",24)

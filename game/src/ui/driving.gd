@@ -40,6 +40,9 @@ static func guidance(g,f,seconds):
   if s.heat:return ["还差 %d 块    /    约 %.1f 秒制完"%[needed,duration],MINT]
   if s.m==0 and s.t<160 and not s.work:return ["牵引提速中，准备开炉",PAPER]
   return ["开启熔炉    /    还差 %d 块钢板"%needed,GOLD]
+ if s.heat and g.story.active and g.story.step()<2:
+  if needed<=-2:return ["沈桐的备用钢板已备齐，可以关炉",MINT]
+  return ["已达标，可关炉    /    再制 %d 块获沈桐信任"%(2+needed),MINT]
  if s.heat:return ["钢板已备齐，关炉可为牵引腾出电力",MINT]
  if not s.drive:return ["钢板已备齐，开启牵引驶向终点",MINT]
  return ["钢板已备齐，保持牵引驶向终点",MINT]
@@ -62,11 +65,12 @@ static func render(g,f,seconds):
    continue
   var id=[3,1,2,0][car]
   var hover=not g.mobile and g.mouse_focus and g.panel=="" and rect.has_point(g.get_local_mouse_position())
-  if rect.has_area() and (car!=0 or (i==0 and not g.on_run)):
+  if rect.has_area() and (car!=0 or (i==0 and not g.on_run and not g.story.active)):
    g.hits.append([rect,str(id),g.panel])
   if hover or (g.mobile and g.phone.detail==str(id) and g.panel==""):
    if rect.has_area():g.draw_rect(rect,Color(GOLD,.75),false,3)
    var desc=[g.Sim.GEAR[s.gear[0]],"每块用时 %.2f 秒"%(600.0/(s.furnace_kw()*.68)),"冷却液 105°C 停机","关闭牵引，靠惯性滑行"][car]
+   if g.story.active and car==0:desc=g.story.current()[0]+"    /    不可脱钩"
    if g.on_run and car==0:desc="生活舱   /   已改建 %d 处"%g.camp.a.rooms.size()
    if car==3:desc="牵引  %.0f kW    /    %+.2f m/s²"%[power[0],f[3]]
    if car==2:desc="冷却液  %.1f°C    /    105°C 停机"%s.temp
@@ -76,7 +80,8 @@ static func render(g,f,seconds):
    g.mid(tip,270,desc,20,GOLD)
   if g.clean and not hover:continue
   if car==0:
-   if g.on_run:caption(g,cx,"生活舱    %d 人"%g.camp.living())
+   if g.story.active:caption(g,cx,"任务载荷  %.2f t"%(s.habitat_kg/1000.))
+   elif g.on_run:caption(g,cx,"生活舱    %d 人"%g.camp.living())
    elif not s.lost:
     var name_="尾厢脱钩" if i==0 else "脱钩 · "+g.Sim.CAR[s.order[0]]
     button(g,cx-114,523,228,72,name_,"3",false,"",22)

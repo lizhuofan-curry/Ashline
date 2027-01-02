@@ -12,6 +12,8 @@ const INK=Color("08151e")
 const PALE=Color("c7d6df")
 const RED=Color("ff8e63")
 var mobile=OS.has_feature("android")
+const Tower=preload("res://src/ui/white_tower.gd")
+var story=preload("res://src/world/story.gd").new()
 var deck=preload("res://src/ui/deck.gd").new()
 var achievements=preload("res://src/core/achievements.gd").new()
 var phone=preload("res://src/ui/phone.gd").new()
@@ -411,7 +413,8 @@ func _process(delta):
    if s.temp<85:warn=false
    if s.reason!="":
     live=false
-    if on_run:
+    if story.active:Tower.arrive(self)
+    elif on_run:
      if s.medal():arrive_camp()
      else:show_panel("camp_fail")
     elif touring:
@@ -577,6 +580,7 @@ func dismiss():
 func action(id):
  queue_redraw()
  if deck.act(self,id):return
+ if Tower.act(self,id):return
  if id=="bounty" and panel in ["title","tech"]:
   from_lab=panel=="tech"
   panel="bounty"
@@ -822,6 +826,10 @@ func controls(e):
  if e.meta_pressed or e.ctrl_pressed or e.alt_pressed:return
  if e.keycode==KEY_F11:action("screen")
  elif deck.guide_input(self,e):return
+ elif panel.begins_with("story_"):
+  if e.keycode==KEY_ESCAPE:action("story_back")
+  elif e.keycode==KEY_ENTER or e.keycode in nav.DIRECTIONS:nav.navigate(self,e.keycode)
+  elif e.keycode==KEY_SPACE and panel=="story_fail":action("retry")
  elif panel=="medals":
   if e.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE]:action("back")
  elif panel=="radio":
@@ -1033,6 +1041,9 @@ func _draw():
  nav.decorate(self)
 func render_frame():
  hits.clear()
+ if panel.begins_with("story_"):
+  Tower.render(self)
+  return
  if panel=="bounty":
   Hunt.render(self)
   return
@@ -1142,7 +1153,9 @@ func draw_hud():
  deck.icon(self,624,46,"clock",RED if time<10 else GOLD,1.22)
  var right_edge=deck.Pix.digits(self,730,60,"%.1f"%time,RED if time<10 else GOLD,4,true)
  text(right_edge+4,60,"s",23,GOLD)
- if not touring and not on_run:mid(720,94,"风 暴 抵 达",16,PALE)
+ if story.active:
+  mid(720,96,"白塔来电    /    第 %d 章    ·    %s"%[story.step()+1,story.current()[0]],20,ICE)
+ elif not touring and not on_run:mid(720,94,"风 暴 抵 达",16,PALE)
  if not clean:
   deck.link(self,1125,19,131,"工具","tools","settings")
   deck.link(self,1277,19,130,"菜单","pause","menu")
@@ -1157,7 +1170,7 @@ func draw_hud():
  Driving.render(self,f,time)
  if info:
   box(36,114,370,128,Color(INK,.95))
-  text(52,142,"车重 %d t    加速度 %+.3f m/s²"%[s.mass()/1000,f[3]],17,ICE)
+  text(52,142,"车重 %.2f t    加速度 %+.3f m/s²"%[s.mass()/1000,f[3]],17,ICE)
   text(52,170,"牵引 %.1f kN   坡阻 %+.1f kN"%[f[4]/1000,f[8]/1000],17)
   if s.incident:
    text(52,198,"附着 %.3f    制动与雪阻 %.1f kN"%[f[10],f[9]/1000],17,ICE)
@@ -1229,6 +1242,10 @@ func draw_popup():
     tips[3]="RB 控制水泵。冷却液达到 105°C 会停机。"
     tips[6]="方向键选择，A 确认，B 返回，Start 暂停行车。"
     tips.append("选中设备后按下右摇杆查看特写，再按一次回到全景。")
+  if story.active:
+   tips[4]="本章尾厢必须保留。停站自动保存，失败可重新整备。"
+   tips[5]="峰温低于 95°C 获得苏禾信任。多交 2 块获得沈桐信任。"
+   if not mobile and not pad_active:tips[6]="T 重新整备    R 重试本章    I 仪表    Esc 暂停"
   if not pad_active:
    tips.append("双指缩放 · 长按看详情 · 下方开关右滑开、左滑关" if mobile else "车厢上滚轮缩放 · 0 全景 · 悬停看详情 · 开关右拖开、左拖关")
   for i in range(tips.size()):text(408,260+37*i,tips[i],18,PALE)
@@ -1984,6 +2001,7 @@ func go_title():
  if camp_dirty and not write_camp():return
  on_run=false
  if dirty_rail and not save_rail():return
+ story.active=false
  touring=false
  trading.clear()
  restart(0)

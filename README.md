@@ -5,13 +5,28 @@
 <p align="center"><img src="docs/ride.gif" width="100%" alt="灰烬桥游戏实录：雪山列车在行驶中炼钢，工程师进入蓄电厢灭火并焊修"></p>
 
 <p align="center">
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.24.0/Ashline-0.24.0-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.24.0/Ashline-0.24.0-macOS.zip"><b>🍎 macOS</b></a>　│　
-  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.24.0/Ashline-0.24.0-Android.apk"><b>📱 Android APK</b></a>
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.25.0/Ashline-0.25.0-Windows-x64.zip"><b>🪟 Windows x64</b></a>　│　
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.25.0/Ashline-0.25.0-macOS.zip"><b>🍎 macOS</b></a>　│　
+  <a href="https://github.com/lizhuofan-curry/Ashline/releases/download/v0.25.0/Ashline-0.25.0-Android.apk"><b>📱 Android APK</b></a>
 </p>
-<p align="center">单人离线 · 简体中文 · Godot 4.8　/　电脑与手机同版　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.24.0">v0.24.0 下载与更新说明</a></p>
+<p align="center">单人离线 · 简体中文 · Godot 4.8　/　电脑与手机同版　/　<a href="https://github.com/lizhuofan-curry/Ashline/releases/tag/v0.25.0">v0.25.0 下载与更新说明</a></p>
 
 > Windows 请完整解压，保留同一目录下的 `Ashline.exe` 和 `Ashline.pck`。macOS 提供 Apple Silicon 与 Intel 通用包，采用本地临时签名，未经 Apple 公证。Android 提供 ARM64 和 ARMv7 调试签名 APK。三端使用同一份游戏代码，存档各自保存在本机。
+
+## 📻 白塔来电 · 旧站最后一班车
+
+**「旧站还有六个人，雪已经封了门。发电机和人，尾厢只能装下一样。」**
+
+选 **更多玩法 → 剧情战役**，从北港开往白塔港。带上矿工，第一章要交 10 块钢板。改运发电机，多拉 3.48 吨，还得再炼两块。你可以在出发前改主意，抵达后，选择就会写进手记。
+
+![第一章 · 旧站的两份委托](docs/screens/tower_dispatch.png)
+
+<table>
+<tr><td width="50%"><img src="docs/screens/tower_touch_story.png" alt="手机驾驶台，接走四名伤员后驶入冻雨"></td><td><img src="docs/screens/tower_journal.png" alt="同行手记，查看两位乘员的信任和地区声望"></td></tr>
+<tr><td><strong>多炼两块，还是关炉降温？</strong><br>苏禾看重安全。沈桐想要两块备用钢板。信任会影响下一段的时限和电量。</td><td><strong>三章，三种结局。</strong><br>诊所和工区都会记得你做过的事。到站自动保存，下一周目保留改装和已收集的结局。</td></tr>
+</table>
+
+[查看战役操作与更新说明](docs/v0.25.0.md) · 第一次玩建议先完成「新手试驾」，掌握开炉和关炉的时机。
 
 ## <img src="docs/icons/bolt.svg" width="28" alt=""> 刚好够电。前提是你舍得关炉。
 
@@ -46,7 +61,7 @@
 <tr><td><strong>差了几块？</strong><br>结算页会显示失败原因和下一次该改的操作。点「再跑一次」保留本局编组与路况。</td><td><strong>想挑战满分？</strong><br>在「更多玩法 → 成就手册」查看六个目标。试驾不计分，成就记录保存在本机。</td></tr>
 </table>
 
-> 顶部动图为早期版本实录。旧站、隧道和熔炉放大图来自 v0.24.0 实际运行，其余截图来自 v0.23.0。手机界面在 Mac 上用触控事件和 Android 字体模拟。
+> 顶部动图为早期版本实录。战役图来自 v0.25.0，过桥、隧道和熔炉放大图来自 v0.24.0，其余截图来自 v0.23.0。手机界面在 Mac 上用触控事件和 Android 字体模拟。
 
 ## <img src="docs/icons/fire.svg" width="28" alt=""> 这趟能赢朋友几秒？
 
@@ -90,14 +105,14 @@
 
 ```sh
 # macOS 或 Linux，可通过 GODOT 环境变量指定可执行文件
-tools/test.sh experience phone parity trackside
+tools/test.sh story story_controls experience phone parity trackside
 tools/test.sh
 
 # 单独运行跨端测试
 godot --headless --path game --script res://tests/parity.gd
 ```
 
-[版本说明与构建步骤](docs/v0.24.0.md) · [物理模拟](game/src/train/sim.gd) · [驾驶提示](game/src/ui/driving.gd) · [练习引导](game/src/ui/practice.gd) · [手柄焦点](game/src/ui/navigation.gd) · [触控转接](game/src/ui/phone.gd) · [回归测试](game/tests)
+[版本说明与构建步骤](docs/v0.25.0.md) · [战役规则](game/src/world/story.gd) · [物理模拟](game/src/train/sim.gd) · [驾驶提示](game/src/ui/driving.gd) · [练习引导](game/src/ui/practice.gd) · [手柄焦点](game/src/ui/navigation.gd) · [触控转接](game/src/ui/phone.gd) · [回归测试](game/tests)
 
 </details>
 

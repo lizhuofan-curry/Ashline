@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://src/core/checkpoint.gd"
 const Sim=preload("res://src/train/sim.gd")
 const ROUTE=[0,1,2,1,0,2]
 const STOPS=["北港","冰湖","石脊","灰井","雾岭","残桥","晨星港"]
@@ -10,8 +10,6 @@ const INFO=["每段减伤 8，可治疗","每段收获 3 口粮","床位从 3 �
 const TONS=[3,5,2,6]
 const EVENTS=["废弃站台","雪中来客","黑旗列车","失温的哨所","地下油库"]
 const FLAVOR=["候车室里还亮着一盏灯。月台正在下沉，只来得及搬走一车物资。","一队流浪者推着雪橇靠近货场。他们带着一封写给晨星港的信。","黑旗机车封住道岔。对方的探照灯扫过补给厢，要求交出过路费。","信号员烧尽了最后一把木椅。没有人替他们接班，附近还有一列车没到。","泵房深处传来柴油机的回声。罐体已经开裂，搬运油桶会有危险。"]
-var a={}
-var message=""
 func begin(id,winter=false):
  if id<1 or id>12:return false
  var rng=RandomNumberGenerator.new()
@@ -223,13 +221,6 @@ func valid(d):
  if d.end=="" and not d.hp.any(func(h):return h>0):return false
  if d.end not in ["","无人应答","空着的座位","最后的炉火","北境灯塔","归港之夜"]:return false
  return true
-func read_file(path):
- if not FileAccess.file_exists(path):return {}
- var f=FileAccess.open(path,FileAccess.READ)
- if not f or f.get_length()<8 or f.get_length()>65536:return {}
- var d=f.get_var(false)
- f.close()
- return d if valid(d) else {}
 func restore(path):
  a=read_file(path)
  if a.is_empty():
@@ -237,19 +228,3 @@ func restore(path):
   if not a.is_empty():message="已读取上一份远征备份。"
   elif FileAccess.file_exists(path):message="远征存档损坏，无法恢复。"
  return not a.is_empty()
-func save(path):
- if not valid(a):return false
- var temp=path+".pending"
- var parent=ProjectSettings.globalize_path(path.get_base_dir())
- if DirAccess.make_dir_recursive_absolute(parent)!=OK:return false
- var f=FileAccess.open(temp,FileAccess.WRITE)
- if not f:return false
- f.store_var(a,false)
- f.close()
- if read_file(temp)!=a:return false
- var absolute=ProjectSettings.globalize_path(path)
- var backup=absolute+".bak"
- if not read_file(path).is_empty():
-  if FileAccess.file_exists(backup) and DirAccess.remove_absolute(backup)!=OK:return false
-  if DirAccess.rename_absolute(absolute,backup)!=OK:return false
- return DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),absolute)==OK
